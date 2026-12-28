@@ -1,5 +1,5 @@
 import { strings } from '../strings.es';
 
 export function SettingsScreen() {
-  return <h1>{strings.nav.settings}</h1>;
+  return <h1 className="text-2xl font-bold">{strings.nav.settings}</h1>;
 }

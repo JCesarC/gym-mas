@@ -9,7 +9,7 @@ const barLinks = [
 ] as const;
 
 const linkClass =
-  'flex min-h-12 items-center justify-center text-muted [aria-current=page]:text-accent [aria-current=page]:font-bold';
+  'flex min-h-12 items-center justify-center text-muted aria-[current=page]:text-accent aria-[current=page]:font-bold';
 
 export function Layout() {
   return (
