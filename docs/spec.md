@@ -106,7 +106,7 @@ Example: 60 kg × 10 reps gives an estimated 1RM of 80 kg.
 | Active workout | Show last session's sets, prefill weight and reps, complete a set in one tap, edit it, add or skip exercises, rest timer, finish |
 | History | List by date; open, edit or delete a workout |
 | Routines | Create, edit, reorder, duplicate, delete |
-| Exercises | Search, create, edit; about 40 common exercises preloaded in Spanish |
+| Exercises | Search, filter by muscle group and equipment, create, edit, delete; 42 common exercises preloaded in Spanish |
 | Progress (M2) | Charts for one exercise, weekly sets, attendance, body weight |
 | Settings | Unit for body weight, unit for exercises, export, import, app version |
 
@@ -203,7 +203,6 @@ T-01 is done by the coordinator, because it sets the versions and patterns that 
 
 | Decision | Default if nobody objects | Needed by |
 | --- | --- | --- |
-| Preloaded exercises | List drafted by the coordinator, corrected by the owner with the equipment in his gym | T-16 |
 | Starting units | kg for both, changeable in Settings and per exercise | T-03 |
 | API and database host | Compared on cost and effort, including AWS | M3 |
 | Order of M5 and M6 | AI first; swap them if a coach is ready to try it | End of M4 |
