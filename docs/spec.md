@@ -1,6 +1,6 @@
 # GymMás: Spec
 
-Status: draft v4 (2026-12-27), pending owner approval
+Status: draft v5 (2026-12-28), pending owner approval
 Project name: GymMás. Repo: `gym-mas`. Packages: `@gymmas/*` (no accent in code, packages or URLs)
 
 This file is the source of truth for product and architecture. Who does what, and how tasks move, is in `AGENTS.md`.
@@ -78,6 +78,8 @@ Rules:
 - `per_side` means the weight of one dumbbell or one side.
 - `bodyweight` stores only added weight. It counts for sets and reps, not for volume or estimated max.
 - At most one workout has no `finishedAt`: the active one.
+- `Preferences` is a normal entity with a single row, so it syncs like the rest.
+- The `Preferences` row and the preloaded exercises have fixed ids, equal on every device, so sync does not duplicate them. That is why the key of every server row is `userId` plus `id`.
 
 ## 5. Calculations
 
@@ -174,15 +176,17 @@ M5 and M6 get a short design note before their task cards, using what was learne
 
 ## 8. M1 tasks
 
-One task, one branch. In order unless "Needs" says otherwise.
+One task, one branch. In the order of the table unless "Needs" says otherwise; the numbers only identify tasks.
 
 | ID | Task | Needs |
 | --- | --- | --- |
 | T-01 | Workspace, strict TypeScript, lint, format, Vitest, `pnpm check`, CI | None |
 | T-02 | `packages/core`: Zod schemas, types, unit conversion | T-01 |
-| T-03 | Dexie database, repositories and preloaded exercises | T-02 |
+| T-15 | Pull request template, opened by the executor | T-02 |
+| T-03 | Dexie database and repositories | T-02, T-15 |
+| T-16 | Preloaded exercises | T-03 |
 | T-04 | App layout, navigation, `strings.es.ts` | T-01 |
-| T-05 | Exercises screen | T-03, T-04 |
+| T-05 | Exercises screen | T-16, T-04 |
 | T-06 | Routines screen | T-05 |
 | T-07 | Start, resume and finish a workout | T-06 |
 | T-08 | Log, prefill, edit and skip sets | T-07 |
@@ -199,7 +203,7 @@ T-01 is done by the coordinator, because it sets the versions and patterns that 
 
 | Decision | Default if nobody objects | Needed by |
 | --- | --- | --- |
-| Preloaded exercises | List drafted by the coordinator, corrected by the owner with the equipment in his gym | T-03 |
+| Preloaded exercises | List drafted by the coordinator, corrected by the owner with the equipment in his gym | T-16 |
 | Starting units | kg for both, changeable in Settings and per exercise | T-03 |
 | API and database host | Compared on cost and effort, including AWS | M3 |
 | Order of M5 and M6 | AI first; swap them if a coach is ready to try it | End of M4 |
