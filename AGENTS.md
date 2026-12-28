@@ -18,7 +18,7 @@ Roles are not tied to a model or tool. Whoever fills a role follows its rules.
 
 1. The coordinator writes `docs/tasks/T-XX.md`.
 2. The owner starts a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
-3. The executor works on its branch, runs `pnpm check`, commits and fills in the Report section of the card.
+3. The executor works on its branch, runs `pnpm check`, commits and fills in the Report section of the card. Then it pushes the branch and opens a pull request to `main`, with `.github/pull_request_template.md` filled in.
 4. The coordinator reviews the card, the report and `git diff main...HEAD`, not the whole repo. Result: approved, or a short list of fixes added to the card.
 5. The owner tests the "Check by hand" steps and does a squash merge.
 
@@ -74,6 +74,9 @@ Expected values for calculations come from the card. The executor never changes 
 
 - Branch from `main`: `<type>/<milestone>-<description>`, for example `feat/m1-rest-timer`.
 - Small commits, Conventional Commits.
+- The pull request title is a Conventional Commit, for example `feat: add rest timer`. The squash merge uses it as the commit message.
+- Open it with `gh pr create --base main --title "<title>" --body-file <file>`, and keep that file outside the repo. If `gh` is missing or not signed in, push the branch, give the filled template to the owner and stop. Do not install anything.
+- Tick a checklist item only if it is true. If one is not, leave it empty and explain why under "Doubts".
 - Commits use the owner's git identity. No co-author trailers, "Generated with" lines or session links.
 - Only the owner merges to `main`. No force-push.
 
