@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Every version is exact. They only change through a dedicated task.
+savePrefix: ''
