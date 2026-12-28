@@ -1,0 +1,90 @@
+# Working agreement
+
+Product and architecture live in `docs/spec.md`. This file says how we work. If a task card and the spec disagree, stop and report it.
+
+## Roles
+
+Roles are not tied to a model or tool. Whoever fills a role follows its rules.
+
+| Role | Does | Does not |
+| --- | --- | --- |
+| Coordinator | Writes task cards, reviews diffs, keeps the spec up to date, takes over stuck tasks | Merge, or change scope alone |
+| Executor | Implements one card at a time and reports | Decide architecture, add dependencies, touch files outside the card |
+| Owner | Launches the executor, tests on the phone, approves and merges | |
+
+**Which one are you?** If your session started with a task card (`docs/tasks/T-XX.md`), you are the executor. You are the coordinator only if the owner says so.
+
+## The loop
+
+1. The coordinator writes `docs/tasks/T-XX.md`.
+2. The owner starts a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
+3. The executor works on its branch, runs `pnpm check`, commits and fills in the Report section of the card.
+4. The coordinator reviews the card, the report and `git diff main...HEAD`, not the whole repo. Result: approved, or a short list of fixes added to the card.
+5. The owner tests the "Check by hand" steps and does a squash merge.
+
+**If it gets stuck:** after two failed attempts on the same problem, the executor stops and reports. The coordinator then splits the task, clarifies the card or does it.
+
+## Task card
+
+Small enough for a model with limited context: one concern, at most 5 files to read, around 200 changed lines without counting tests. If it does not fit, split it.
+
+```md
+# T-XX: <title>
+Branch: <type>/<milestone>-<description>
+
+## Goal
+One or two sentences.
+
+## Read first
+Up to 5 paths, plus the spec sections that apply.
+
+## Change
+Files to create or edit, with signatures or types when they matter.
+
+## Done when
+- [ ] Observable behavior
+- [ ] Test cases with their expected values written here
+- [ ] `pnpm check` passes
+
+## Not in this task
+What to leave alone.
+
+## Check by hand
+Steps for the owner.
+
+## Report (executor)
+What changed, `pnpm check` output summary, doubts, anything left out.
+```
+
+Expected values for calculations come from the card. The executor never changes an expected value to make a test pass.
+
+## Rules for the executor
+
+- Do only what the card asks. Note other problems in the report; do not fix them.
+- Look at a similar existing file before writing a new one, and follow its pattern.
+- Check the installed version of a library in `node_modules` before using an API you are not sure about.
+- TypeScript strict: no `any`, no `@ts-ignore`, no disabled lint rules or skipped tests.
+- Calculations go in `packages/core`. Components never access Dexie directly; they use repositories.
+- UI text goes in `apps/web/src/strings.es.ts`, in Spanish.
+- Few comments, only to document. Code, commits and docs in English.
+- Test data is invented. Never use real body or workout data.
+- If something is missing or unclear, stop and ask in the report. Do not guess or fake it.
+
+## Git
+
+- Branch from `main`: `<type>/<milestone>-<description>`, for example `feat/m1-rest-timer`.
+- Small commits, Conventional Commits.
+- Commits use the owner's git identity. No co-author trailers, "Generated with" lines or session links.
+- Only the owner merges to `main`. No force-push.
+
+## Ask the owner first
+
+New dependency, architecture or data model change, deleting files outside the card, secrets, CI settings, or anything that costs money.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` | Runs the web app |
+| `pnpm check` | Lint, types, unit tests and build. Must pass before every commit |
+| `pnpm e2e` | Playwright tests (from T-13) |
