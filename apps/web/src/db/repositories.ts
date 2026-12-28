@@ -143,14 +143,14 @@ export function createRepositories(db: Database) {
           const existing = await db.preferences.get(PREFERENCES_ID);
           const now = new Date().toISOString();
           const row = preferencesSchema.parse({
-            id: PREFERENCES_ID,
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-            deletedAt: null,
             bodyWeightUnit: 'kg',
             exerciseUnit: 'kg',
             ...existing,
             ...changes,
+            id: PREFERENCES_ID,
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+            deletedAt: null,
           });
           await db.preferences.put(row);
           return row;

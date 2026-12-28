@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Exercise, Routine, Workout } from '@gymmas/core';
-import type { NewEntity } from './index';
-import { createDatabase, createRepositories } from './index';
+import { createDatabase } from './database';
+import type { NewEntity } from './repository';
+import { createRepositories } from './repositories';
 
 const exerciseId = '11111111-1111-4111-8111-111111111111';
 const createdExercise = (): NewEntity<Exercise> => ({
@@ -314,6 +315,22 @@ describe('per-repository behaviour', () => {
     expect(prefs.bodyWeightUnit).toBe('lb');
     expect(prefs.exerciseUnit).toBe('lb');
     expect(await db.preferences.count()).toBe(1);
+    db.close();
+  });
+
+  it('preferences.update keeps createdAt on the second update and moves updatedAt to the new time', async () => {
+    vi.setSystemTime(new Date('2026-12-28T10:00:00.000Z'));
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+
+    await repos.preferences.update({ exerciseUnit: 'lb' });
+
+    vi.setSystemTime(new Date('2026-12-28T11:00:00.000Z'));
+    await repos.preferences.update({ bodyWeightUnit: 'lb' });
+
+    const prefs = await repos.preferences.get();
+    expect(prefs.updatedAt).toBe('2026-12-28T11:00:00.000Z');
+    expect(prefs.createdAt).toBe('2026-12-28T10:00:00.000Z');
     db.close();
   });
 });
