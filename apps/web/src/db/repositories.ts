@@ -1,0 +1,160 @@
+import {
+  exerciseSchema,
+  preferencesSchema,
+  routineSchema,
+  workoutSchema,
+  workoutSetSchema,
+  type Preferences,
+  type Workout,
+} from '@gymmas/core';
+import type { Table } from 'dexie';
+import type { Database } from './database';
+import { createRepository, type NewEntity } from './repository';
+
+const PREFERENCES_ID = '00000000-0000-4000-8000-000000000000';
+const PREFERENCES_DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
+const findActiveWorkout = async (
+  workouts: Table<Workout, string>,
+  exceptId?: string,
+): Promise<Workout | undefined> =>
+  workouts
+    .filter(
+      (workout) =>
+        workout.deletedAt === null &&
+        workout.finishedAt === undefined &&
+        (exceptId === undefined || workout.id !== exceptId),
+    )
+    .first();
+
+export function createRepositories(db: Database) {
+  const exercises = createRepository(db.exercises, exerciseSchema);
+  const routines = createRepository(db.routines, routineSchema);
+  const workouts = createRepository(db.workouts, workoutSchema);
+  const workoutSets = createRepository(db.workoutSets, workoutSetSchema);
+
+  return {
+    exercises: {
+      ...exercises,
+      list: async () => {
+        const rows = await db.exercises.toArray();
+        return rows
+          .filter((row) => row.deletedAt === null)
+          .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      },
+    },
+
+    routines: {
+      ...routines,
+      list: async () => {
+        const rows = await db.routines.toArray();
+        return rows
+          .filter((row) => row.deletedAt === null)
+          .sort((a, b) => a.position - b.position);
+      },
+    },
+
+    workouts: {
+      ...workouts,
+      list: async () => {
+        const rows = await db.workouts.toArray();
+        return rows
+          .filter((row) => row.deletedAt === null)
+          .sort(
+            (a, b) =>
+              new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime(),
+          );
+      },
+
+      getActive: () => findActiveWorkout(db.workouts),
+
+      create: (input: NewEntity<Workout>) =>
+        db.transaction('rw', db.workouts, async () => {
+          if (input.finishedAt === undefined) {
+            const active = await findActiveWorkout(db.workouts);
+            if (active !== undefined) {
+              throw new Error('A workout is already active');
+            }
+          }
+          return workouts.create(input);
+        }),
+
+      update: (id: string, changes: Partial<NewEntity<Workout>>) =>
+        db.transaction('rw', db.workouts, async () => {
+          const existing = await db.workouts.get(id);
+          if (existing === undefined || existing.deletedAt !== null) {
+            throw new Error(`Workout ${id} is missing or deleted`);
+          }
+          const nextFinishedAt =
+            'finishedAt' in changes ? changes.finishedAt : existing.finishedAt;
+          if (nextFinishedAt === undefined) {
+            const other = await findActiveWorkout(db.workouts, id);
+            if (other !== undefined) {
+              throw new Error('A workout is already active');
+            }
+          }
+          return workouts.update(id, changes);
+        }),
+
+      remove: (id: string) =>
+        db.transaction('rw', db.workouts, db.workoutSets, async () => {
+          const workout = await db.workouts.get(id);
+          if (workout === undefined || workout.deletedAt !== null) {
+            throw new Error(`Workout ${id} is missing or deleted`);
+          }
+          const now = new Date().toISOString();
+          await db.workoutSets
+            .where('workoutId')
+            .equals(id)
+            .and((set) => set.deletedAt === null)
+            .modify({ deletedAt: now, updatedAt: now });
+          return workouts.remove(id);
+        }),
+    },
+
+    workoutSets: {
+      ...workoutSets,
+      listByWorkout: (workoutId: string) =>
+        db.workoutSets
+          .where('workoutId')
+          .equals(workoutId)
+          .and((set) => set.deletedAt === null)
+          .sortBy('position'),
+    },
+
+    preferences: {
+      get: async (): Promise<Preferences> => {
+        const row = await db.preferences.get(PREFERENCES_ID);
+        if (row === undefined) {
+          return {
+            id: PREFERENCES_ID,
+            createdAt: PREFERENCES_DEFAULT_TIMESTAMP,
+            updatedAt: PREFERENCES_DEFAULT_TIMESTAMP,
+            deletedAt: null,
+            bodyWeightUnit: 'kg',
+            exerciseUnit: 'kg',
+          };
+        }
+        return row;
+      },
+
+      update: (changes: Partial<NewEntity<Preferences>>) =>
+        db.transaction('rw', db.preferences, async () => {
+          const existing = await db.preferences.get(PREFERENCES_ID);
+          const now = new Date().toISOString();
+          const row = preferencesSchema.parse({
+            bodyWeightUnit: 'kg',
+            exerciseUnit: 'kg',
+            ...existing,
+            ...changes,
+            id: PREFERENCES_ID,
+            createdAt: existing?.createdAt ?? now,
+            updatedAt: now,
+            deletedAt: null,
+          });
+          await db.preferences.put(row);
+          return row;
+        }),
+    },
+  };
+}
