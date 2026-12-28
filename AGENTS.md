@@ -76,7 +76,7 @@ Expected values for calculations come from the card. The executor never changes 
 - Small commits, Conventional Commits.
 - The pull request title is a Conventional Commit, for example `feat: add rest timer`. The squash merge uses it as the commit message.
 - Open it with `gh pr create --base main --title "<title>" --body-file <file>`, and keep that file outside the repo. If `gh` is missing or not signed in, push the branch, give the filled template to the owner and stop. Do not install anything.
-- Tick a checklist item only if it is true. If one is not, leave it empty and explain why under "Doubts".
+- Tick a checklist item only if it is true. If one is not, leave it empty and explain why under "Reviewer notes". Doubts for the owner or the coordinator also go there.
 - Commits use the owner's git identity. No co-author trailers, "Generated with" lines or session links.
 - Only the owner merges to `main`. No force-push.
 
