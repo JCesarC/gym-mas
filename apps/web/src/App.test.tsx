@@ -69,8 +69,27 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: strings.nav.history }),
     ).toBeInTheDocument();
+  });
+
+  it('shows the Ajustes link on Today but not on History', () => {
+    const { unmount } = renderApp();
+    expect(
+      screen.getByRole('link', { name: strings.nav.settings }),
+    ).toBeInTheDocument();
+    unmount();
+
+    renderApp('/history');
+    expect(
+      screen.queryByRole('link', { name: strings.nav.settings }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the Ajustes heading when clicking the link from Today', async () => {
+    const user = userEvent.setup();
+    renderApp();
 
     await user.click(screen.getByRole('link', { name: strings.nav.settings }));
+
     expect(
       screen.getByRole('heading', { level: 1, name: strings.nav.settings }),
     ).toBeInTheDocument();

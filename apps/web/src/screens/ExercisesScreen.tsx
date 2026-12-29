@@ -1,5 +1,6 @@
+import { ScreenHeader } from '../components/ScreenHeader';
 import { strings } from '../strings.es';
 
 export function ExercisesScreen() {
-  return <h1 className="text-2xl font-bold">{strings.nav.exercises}</h1>;
+  return <ScreenHeader title={strings.nav.exercises} />;
 }
