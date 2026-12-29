@@ -206,6 +206,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@fontsource-variable/lexend':
+        specifier: 6.0.1
+        version: 6.0.1
       '@gymmas/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -858,6 +861,9 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/lexend@6.0.1':
+    resolution: {integrity: sha512-ecYoYmq82SLi5vnUzQ0eg9PIbFFRzepO1n6EAzxnbwlstDZbs6mIwbrMWyCnZXGA92e23dNuBoI68g6WfXEQOQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3724,6 +3730,8 @@ snapshots:
       levn: 0.4.1
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource-variable/lexend@6.0.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
