@@ -43,7 +43,10 @@ export function EditExerciseScreen() {
           void navigate('/exercises', { replace: true });
         }}
       />
-      <Button onClick={() => setConfirming(true)}>
+      <Button
+        onClick={() => setConfirming(true)}
+        className="lg:self-end lg:px-10"
+      >
         {strings.exercises.remove}
       </Button>
       {confirming ? (
