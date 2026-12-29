@@ -76,6 +76,7 @@ Rules:
 - Results and charts are shown in the unit chosen for that exercise, or for body weight. Converted values are rounded to one decimal and marked; a value shown in its own unit appears exactly as typed.
 - Changing a setting only changes what is shown and the default for new entries. It never rewrites saved data.
 - `per_side` means the weight of one dumbbell or one side.
+- An exercise that is in a routine cannot be deleted: the app says which routines use it. Past workouts keep showing a deleted exercise with its name.
 - `bodyweight` stores only added weight. It counts for sets and reps, not for volume or estimated max.
 - At most one workout has no `finishedAt`: the active one.
 - `Preferences` is a normal entity with a single row, so it syncs like the rest.
@@ -191,8 +192,10 @@ One task, one branch. In the order of the table unless "Needs" says otherwise; t
 | T-17 | Theme, font and navigation style | T-04 |
 | T-18 | Base components | T-17 |
 | T-19 | Settings screen: appearance and units | T-03, T-18 |
-| T-05 | Exercises screen | T-16, T-18 |
-| T-06 | Routines screen | T-05 |
+| T-21 | Playwright setup, for checking each screen | T-19 |
+| T-05 | Exercises: list, search, filters and last weight | T-16, T-19 |
+| T-22 | Exercises: create, edit and delete | T-05 |
+| T-06 | Routines screen | T-22 |
 | T-20 | Side menu on wide screens | T-06 |
 | T-07 | Today screen; start, resume and finish a workout | T-06 |
 | T-08 | Active workout: barbell, log, prefill, edit and skip sets | T-07 |

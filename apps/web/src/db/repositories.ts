@@ -5,14 +5,20 @@ import {
   workoutSchema,
   workoutSetSchema,
   type Preferences,
+  type WeightUnit,
   type Workout,
 } from '@gymmas/core';
-import type { Table } from 'dexie';
+import Dexie, { type Table } from 'dexie';
 import type { Database } from './database';
 import { createRepository, type NewEntity } from './repository';
 
 const PREFERENCES_ID = '00000000-0000-4000-8000-000000000000';
 const PREFERENCES_DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
+export interface LastWeight {
+  weight: number;
+  unit: WeightUnit;
+}
 
 const findActiveWorkout = async (
   workouts: Table<Workout, string>,
@@ -120,6 +126,38 @@ export function createRepositories(db: Database) {
           .equals(workoutId)
           .and((set) => set.deletedAt === null)
           .sortBy('position'),
+
+      listLastWeights: async (): Promise<Map<string, LastWeight>> => {
+        const ids = await db.exercises.toCollection().primaryKeys();
+        const sets = await Promise.all(
+          ids.map((id) =>
+            db.workoutSets
+              .where('[exerciseId+completedAt]')
+              .between([id, Dexie.minKey], [id, Dexie.maxKey])
+              .reverse()
+              .filter(
+                (set) =>
+                  set.deletedAt === null &&
+                  set.type === 'work' &&
+                  set.weight !== undefined &&
+                  set.unit !== undefined,
+              )
+              .first(),
+          ),
+        );
+        const lastWeights = new Map<string, LastWeight>();
+        ids.forEach((id, index) => {
+          const set = sets[index];
+          if (
+            set !== undefined &&
+            set.weight !== undefined &&
+            set.unit !== undefined
+          ) {
+            lastWeights.set(id, { weight: set.weight, unit: set.unit });
+          }
+        });
+        return lastWeights;
+      },
     },
 
     preferences: {

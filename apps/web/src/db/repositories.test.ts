@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Exercise, Routine, Workout } from '@gymmas/core';
+import type { Exercise, Routine, Workout, WorkoutSet } from '@gymmas/core';
 import { createDatabase } from './database';
 import type { NewEntity } from './repository';
 import { createRepositories } from './repositories';
@@ -331,6 +331,140 @@ describe('per-repository behaviour', () => {
     const prefs = await repos.preferences.get();
     expect(prefs.updatedAt).toBe('2026-12-28T11:00:00.000Z');
     expect(prefs.createdAt).toBe('2026-12-28T10:00:00.000Z');
+    db.close();
+  });
+});
+
+describe('listLastWeights', () => {
+  const seed = async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const exercise = await repos.exercises.create(createdExercise());
+    return { db, repos, exercise };
+  };
+
+  const newSet = (
+    workoutId: string,
+    exerciseId: string,
+    completedAt: string,
+    options: { type: 'work' | 'warmup'; weight?: number; unit?: 'kg' | 'lb' },
+  ): NewEntity<WorkoutSet> => ({
+    workoutId,
+    exerciseId,
+    position: 0,
+    completedAt,
+    type: options.type,
+    weight: options.weight,
+    unit: options.unit,
+  });
+
+  it('returns an empty map when there are no sets', async () => {
+    const { db, repos } = await seed();
+
+    expect(await repos.workoutSets.listLastWeights()).toEqual(new Map());
+    db.close();
+  });
+
+  it('returns the weight of the newest work set', async () => {
+    const { db, repos, exercise } = await seed();
+    const workout = await repos.workouts.create(
+      newWorkout('2026-12-27T08:00:00.000Z', '2026-12-27T09:00:00.000Z'),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:10:00.000Z', {
+        type: 'work',
+        weight: 50,
+        unit: 'kg',
+      }),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:20:00.000Z', {
+        type: 'work',
+        weight: 55,
+        unit: 'kg',
+      }),
+    );
+
+    const lastWeights = await repos.workoutSets.listLastWeights();
+
+    expect(lastWeights.get(exercise.id)).toEqual({ weight: 55, unit: 'kg' });
+    db.close();
+  });
+
+  it('skips warmup sets', async () => {
+    const { db, repos, exercise } = await seed();
+    const workout = await repos.workouts.create(
+      newWorkout('2026-12-27T08:00:00.000Z', '2026-12-27T09:00:00.000Z'),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:10:00.000Z', {
+        type: 'work',
+        weight: 50,
+        unit: 'kg',
+      }),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:20:00.000Z', {
+        type: 'warmup',
+        weight: 20,
+        unit: 'kg',
+      }),
+    );
+
+    const lastWeights = await repos.workoutSets.listLastWeights();
+
+    expect(lastWeights.get(exercise.id)).toEqual({ weight: 50, unit: 'kg' });
+    db.close();
+  });
+
+  it('skips removed sets', async () => {
+    const { db, repos, exercise } = await seed();
+    const workout = await repos.workouts.create(
+      newWorkout('2026-12-27T08:00:00.000Z', '2026-12-27T09:00:00.000Z'),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:10:00.000Z', {
+        type: 'work',
+        weight: 50,
+        unit: 'kg',
+      }),
+    );
+    const second = await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:20:00.000Z', {
+        type: 'work',
+        weight: 55,
+        unit: 'kg',
+      }),
+    );
+    await repos.workoutSets.remove(second.id);
+
+    const lastWeights = await repos.workoutSets.listLastWeights();
+
+    expect(lastWeights.get(exercise.id)).toEqual({ weight: 50, unit: 'kg' });
+    db.close();
+  });
+
+  it('skips work sets without weight', async () => {
+    const { db, repos, exercise } = await seed();
+    const workout = await repos.workouts.create(
+      newWorkout('2026-12-27T08:00:00.000Z', '2026-12-27T09:00:00.000Z'),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:10:00.000Z', {
+        type: 'work',
+        weight: 50,
+        unit: 'kg',
+      }),
+    );
+    await repos.workoutSets.create(
+      newSet(workout.id, exercise.id, '2026-12-27T08:20:00.000Z', {
+        type: 'work',
+      }),
+    );
+
+    const lastWeights = await repos.workoutSets.listLastWeights();
+
+    expect(lastWeights.get(exercise.id)).toEqual({ weight: 50, unit: 'kg' });
     db.close();
   });
 });
