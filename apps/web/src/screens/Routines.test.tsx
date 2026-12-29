@@ -146,6 +146,9 @@ describe('Routines', () => {
     });
     renderApp(`/routines/${routine.id}`);
     const group = await screen.findByRole('group', { name: 'Remo inventado' });
+    await user.click(
+      within(group).getByRole('button', { name: /^Remo inventado/ }),
+    );
     await user.clear(within(group).getByRole('spinbutton', { name: 'Series' }));
     await user.type(
       within(group).getByRole('spinbutton', { name: 'Series' }),
@@ -153,6 +156,10 @@ describe('Routines', () => {
     );
     await user.clear(
       within(group).getByRole('spinbutton', { name: 'Reps máximas' }),
+    );
+    const secondGroup = screen.getByRole('group', { name: 'Jalón inventado' });
+    await user.click(
+      within(secondGroup).getByRole('button', { name: /^Jalón inventado/ }),
     );
     await user.click(
       screen.getByRole('button', { name: 'Quitar Jalón inventado' }),
@@ -199,5 +206,91 @@ describe('Routines', () => {
     ).toBeTruthy();
     const saved = await repositories.routines.get(routine.id);
     expect(saved?.items).toEqual([{ exerciseId: exercise.id, ...targets }]);
+  });
+
+  it('does not close an exercise with a field that is not valid', async () => {
+    const user = userEvent.setup();
+    const exercise = await createExercise('Remo inventado');
+    const routine = await repositories.routines.add({
+      name: 'Tirón',
+      items: [{ exerciseId: exercise.id, ...targets }],
+    });
+    renderApp(`/routines/${routine.id}`);
+    const group = await screen.findByRole('group', { name: 'Remo inventado' });
+    await user.click(
+      within(group).getByRole('button', { name: /^Remo inventado/ }),
+    );
+    await user.clear(within(group).getByRole('spinbutton', { name: 'Series' }));
+    await user.type(
+      within(group).getByRole('spinbutton', { name: 'Series' }),
+      '50',
+    );
+    await user.click(
+      within(group).getByRole('button', { name: /^Remo inventado/ }),
+    );
+    expect(
+      within(group).getByRole('button', { name: /^Remo inventado/ }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(group).getByRole('spinbutton', { name: 'Series' }),
+    ).toHaveValue(50);
+    await repositories.exercises.remove(exercise.id);
+  });
+
+  it('duplicates a routine', async () => {
+    const user = userEvent.setup();
+    const exercise = await createExercise('Remo inventado');
+    const routine = await repositories.routines.add({
+      name: 'Empuje',
+      items: [{ exerciseId: exercise.id, ...targets }],
+    });
+    renderApp(`/routines/${routine.id}`);
+    await user.click(
+      await screen.findByRole('button', { name: 'Duplicar rutina' }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Crear rutina' }),
+    ).toBeTruthy();
+    expect(await screen.findByRole('textbox', { name: 'Nombre' })).toHaveValue(
+      'Empuje (copia)',
+    );
+    expect(await repositories.routines.list()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Guardar rutina' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rutinas' }),
+    ).toBeTruthy();
+    const saved = await repositories.routines.list();
+    expect(saved.map((routine) => routine.name)).toEqual([
+      'Empuje',
+      'Empuje (copia)',
+    ]);
+    expect(saved[1]?.items).toEqual(saved[0]?.items);
+    await repositories.exercises.remove(exercise.id);
+  });
+
+  it('asks before removing a routine', async () => {
+    const user = userEvent.setup();
+    const routine = await repositories.routines.add({
+      name: 'Empuje',
+      items: [],
+    });
+    renderApp(`/routines/${routine.id}`);
+    await user.click(
+      await screen.findByRole('button', { name: 'Borrar rutina' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await repositories.routines.list()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Borrar rutina' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Borrar',
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rutinas' }),
+    ).toBeTruthy();
+    expect(await repositories.routines.list()).toEqual([]);
   });
 });

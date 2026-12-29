@@ -3,6 +3,25 @@ import { Link } from 'react-router';
 
 import { Icon } from './Icon';
 
+export function RowText({
+  title,
+  detail,
+  wrap,
+}: {
+  title: string;
+  detail?: string;
+  wrap?: boolean;
+}) {
+  return (
+    <div className="min-w-0 flex-1">
+      <p className={`font-medium ${wrap ? 'break-words' : 'truncate'}`}>
+        {title}
+      </p>
+      {detail !== undefined && <p className="text-sm text-muted">{detail}</p>}
+    </div>
+  );
+}
+
 export function ListRow({
   to,
   title,
@@ -18,10 +37,7 @@ export function ListRow({
 }) {
   const content = (
     <>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{title}</p>
-        {detail !== undefined && <p className="text-sm text-muted">{detail}</p>}
-      </div>
+      <RowText title={title} detail={detail} />
       {value !== undefined ? (
         <span className="font-semibold">{value}</span>
       ) : to !== undefined ? (
