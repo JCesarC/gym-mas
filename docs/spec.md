@@ -76,7 +76,7 @@ Rules:
 - Results and charts are shown in the unit chosen for that exercise, or for body weight. Converted values are rounded to one decimal and marked; a value shown in its own unit appears exactly as typed.
 - Changing a setting only changes what is shown and the default for new entries. It never rewrites saved data.
 - `per_side` means the weight of one dumbbell or one side.
-- An exercise that is in a routine cannot be deleted: the app says which routines use it. Past workouts keep showing a deleted exercise with its name.
+- Deleting an exercise only sets `deletedAt`: it leaves the list and can no longer be picked. The app asks first, and names the routines that use it. Those routines and past workouts keep it and show its name.
 - `bodyweight` stores only added weight. It counts for sets and reps, not for volume or estimated max.
 - At most one workout has no `finishedAt`: the active one.
 - `Preferences` is a normal entity with a single row, so it syncs like the rest.
