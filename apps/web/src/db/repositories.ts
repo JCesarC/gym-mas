@@ -39,6 +39,13 @@ export function createRepositories(db: Database) {
   const workouts = createRepository(db.workouts, workoutSchema);
   const workoutSets = createRepository(db.workoutSets, workoutSetSchema);
 
+  const listRoutines = async () => {
+    const rows = await db.routines.toArray();
+    return rows
+      .filter((row) => row.deletedAt === null)
+      .sort((a, b) => a.position - b.position);
+  };
+
   return {
     exercises: {
       ...exercises,
@@ -52,12 +59,11 @@ export function createRepositories(db: Database) {
 
     routines: {
       ...routines,
-      list: async () => {
-        const rows = await db.routines.toArray();
-        return rows
-          .filter((row) => row.deletedAt === null)
-          .sort((a, b) => a.position - b.position);
-      },
+      list: listRoutines,
+      listByExercise: async (exerciseId: string) =>
+        (await listRoutines()).filter((routine) =>
+          routine.items.some((item) => item.exerciseId === exerciseId),
+        ),
     },
 
     workouts: {
