@@ -1,6 +1,6 @@
 # GymMás: Spec
 
-Status: draft v5 (2026-12-28), pending owner approval
+Status: draft v6 (2026-12-28), pending owner approval
 Project name: GymMás. Repo: `gym-mas`. Packages: `@gymmas/*` (no accent in code, packages or URLs)
 
 This file is the source of truth for product and architecture. Who does what, and how tasks move, is in `AGENTS.md`.
@@ -102,13 +102,13 @@ Example: 60 kg × 10 reps gives an estimated 1RM of 80 kg.
 
 | Screen | Must do |
 | --- | --- |
-| Today | Start a routine or an empty workout; resume the active one |
-| Active workout | Show last session's sets, prefill weight and reps, complete a set in one tap, edit it, add or skip exercises, rest timer, finish |
+| Today | Suggest the routine not done for the longest time; start any routine or an empty workout; resume the active one; last workouts |
+| Active workout | Show last session's sets, prefill weight and reps, complete a set in one tap, edit any set, go to any exercise of the routine without leaving the screen, add or skip exercises, rest timer, finish |
 | History | List by date; open, edit or delete a workout |
 | Routines | Create, edit, reorder, duplicate, delete |
-| Exercises | Search, filter by muscle group and equipment, create, edit, delete; 42 common exercises preloaded in Spanish |
+| Exercises | Search, filter by muscle group and equipment, create, edit, delete; show the last weight used; 42 common exercises preloaded in Spanish |
 | Progress (M2) | Charts for one exercise, weekly sets, attendance, body weight |
-| Settings | Unit for body weight, unit for exercises, export, import, app version |
+| Settings | Appearance (automatic, light, dark), unit for body weight, unit for exercises, export, import, app version |
 
 Details that matter in the gym:
 
@@ -116,6 +116,8 @@ Details that matter in the gym:
 - Touch targets are 48 px or larger. The screen stays on during a workout where the browser allows it.
 - The rest timer is computed from timestamps, so it is still right after locking the phone. The alert is only guaranteed while the app is open.
 - A new app version never reloads the page during an active workout; it asks first.
+- Appearance follows the phone unless the user chooses otherwise. The choice belongs to each device: it is kept in `localStorage`, not in `Preferences`, and does not sync.
+- On wide screens the navigation is a side menu. Lists with detail and charts side by side come in M2 and M3, because until sync exists the data stays on one device.
 
 ## 7. Milestones
 
@@ -186,13 +188,17 @@ One task, one branch. In the order of the table unless "Needs" says otherwise; t
 | T-03 | Dexie database and repositories | T-02, T-15 |
 | T-16 | Preloaded exercises | T-03 |
 | T-04 | App layout, navigation, `strings.es.ts` | T-01 |
-| T-05 | Exercises screen | T-16, T-04 |
+| T-17 | Theme, font and navigation style | T-04 |
+| T-18 | Base components | T-17 |
+| T-19 | Settings screen: appearance and units | T-03, T-18 |
+| T-05 | Exercises screen | T-16, T-18 |
 | T-06 | Routines screen | T-05 |
-| T-07 | Start, resume and finish a workout | T-06 |
-| T-08 | Log, prefill, edit and skip sets | T-07 |
+| T-20 | Side menu on wide screens | T-06 |
+| T-07 | Today screen; start, resume and finish a workout | T-06 |
+| T-08 | Active workout: barbell, log, prefill, edit and skip sets | T-07 |
 | T-09 | Rest timer and screen wake lock | T-08 |
-| T-10 | History: list, detail, edit, delete | T-08 |
-| T-11 | Export and import JSON, weekly reminder | T-03, T-04 |
+| T-10 | History: list, detail, edit, delete; last workouts in Today | T-08 |
+| T-11 | Export and import JSON, weekly reminder | T-19 |
 | T-12 | Install, offline shell, update prompt, persistent storage | T-08 |
 | T-13 | Playwright: full workout offline, reload in the middle | T-10, T-12 |
 | T-14 | HTTPS deploy and first real session at the gym | T-13 |
