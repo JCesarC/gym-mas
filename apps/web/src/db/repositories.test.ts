@@ -552,3 +552,57 @@ describe('listByExercise', () => {
     db.close();
   });
 });
+
+describe('routines.add and exercises.listWithDeleted', () => {
+  it('adds routines after the last one, starting at position 0', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+
+    const first = await repos.routines.add({ name: 'Empuje', items: [] });
+
+    expect(first.position).toBe(0);
+    expect(first.status).toBe('active');
+    expect(first.source).toBe('self');
+
+    const second = await repos.routines.add({
+      name: 'Tirón',
+      items: [],
+    });
+
+    expect(second.position).toBe(1);
+    db.close();
+  });
+
+  it('adds after the last living position, even if it was removed', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const at0 = await repos.routines.create(newRoutine(0));
+    await repos.routines.create(newRoutine(1));
+
+    await repos.routines.remove(at0.id);
+
+    const added = await repos.routines.add({ name: 'Pierna', items: [] });
+
+    expect(added.position).toBe(2);
+    db.close();
+  });
+
+  it('listWithDeleted includes a removed exercise that list does not', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const kept = await repos.exercises.create(createdExercise());
+    const removed = await repos.exercises.create({
+      ...createdExercise(),
+      name: 'Sentadilla',
+    });
+
+    await repos.exercises.remove(removed.id);
+
+    expect((await repos.exercises.list()).map((e) => e.id)).toEqual([kept.id]);
+    expect((await repos.exercises.listWithDeleted()).map((e) => e.id)).toEqual([
+      kept.id,
+      removed.id,
+    ]);
+    db.close();
+  });
+});

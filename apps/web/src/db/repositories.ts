@@ -5,6 +5,7 @@ import {
   workoutSchema,
   workoutSetSchema,
   type Preferences,
+  type Routine,
   type WeightUnit,
   type Workout,
 } from '@gymmas/core';
@@ -55,6 +56,10 @@ export function createRepositories(db: Database) {
           .filter((row) => row.deletedAt === null)
           .sort((a, b) => a.name.localeCompare(b.name, 'es'));
       },
+      listWithDeleted: async () => {
+        const rows = await db.exercises.toArray();
+        return rows.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      },
     },
 
     routines: {
@@ -64,6 +69,21 @@ export function createRepositories(db: Database) {
         (await listRoutines()).filter((routine) =>
           routine.items.some((item) => item.exerciseId === exerciseId),
         ),
+      add: (input: Pick<Routine, 'name' | 'items'>): Promise<Routine> =>
+        db.transaction('rw', db.routines, async () => {
+          const rows = await db.routines.toArray();
+          const living = rows.filter((row) => row.deletedAt === null);
+          const position =
+            living.length === 0
+              ? 0
+              : Math.max(...living.map((row) => row.position)) + 1;
+          return routines.create({
+            ...input,
+            position,
+            status: 'active',
+            source: 'self',
+          });
+        }),
     },
 
     workouts: {
