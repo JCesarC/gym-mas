@@ -8,16 +8,16 @@ Roles are not tied to a model or tool. Whoever fills a role follows its rules.
 
 | Role | Does | Does not |
 | --- | --- | --- |
-| Coordinator | Writes task cards, reviews diffs, keeps the spec up to date, takes over stuck tasks | Merge, or change scope alone |
+| Coordinator | Decides architecture and scalability with the owner, writes task cards, delegates them, reviews diffs, keeps the spec up to date | Merge, change scope alone, or write the code of a card, except when it is stuck |
 | Executor | Implements one card at a time and reports | Decide architecture, add dependencies, touch files outside the card |
-| Owner | Launches the executor, tests on the phone, approves and merges | |
+| Owner | Decides scope, tests on the phone, approves and merges. Can also launch the executor | |
 
-**Which one are you?** If your session started with a task card (`docs/tasks/T-XX.md`), you are the executor. You are the coordinator only if the owner says so.
+**Which one are you?** If your session started with a task card (`docs/tasks/T-XX.md`), or with a part of one, you are the executor. You are the coordinator only if the owner says so.
 
 ## The loop
 
 1. The coordinator writes `docs/tasks/T-XX.md`.
-2. The owner starts a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
+2. Once the card is in `main`, the coordinator delegates it to the local model, as described in "Delegating to the local model". The owner can instead start a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
 3. The executor works on its branch, runs `pnpm check`, commits and fills in the Report section of the card. Then it pushes the branch and opens a pull request to `main`, with `.github/pull_request_template.md` filled in.
 4. The coordinator reviews the card, the report and `git diff main...HEAD`, not the whole repo. Result: approved, or a short list of fixes added to the card.
 5. The owner tests the "Check by hand" steps and does a squash merge.
@@ -73,11 +73,13 @@ Expected values for calculations come from the card. The executor never changes 
 
 ## Delegating to the local model
 
-A session can hand a bounded, mechanical subtask to the local model: docstrings, first unit tests, log summaries, repetitive refactors. In Claude Code the tool is `delegate_to_opencode`, from the owner's local MCP server `opencode-local`. A whole card is delegated only when the owner asks.
+The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. In Claude Code the tool is `delegate_to_opencode`, from the owner's local MCP server `opencode-local`.
 
+- Delegate a card in parts of a few files each, with the same `session_id`. Each call has a limit of 180 seconds.
+- In a delegated card, the local model only edits files. The coordinator creates the branch, runs `pnpm check`, fills in the report, commits and opens the pull request.
 - The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
 - After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
-- If it fails or drifts, fix the result yourself instead of retrying in a loop.
+- Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report.
 - Package managers (`npx`, `npm`, `pnpm` and similar) need approval. The command is rejected and comes back as `NEEDS APPROVAL: <command>`. The session that delegated decides, and runs it itself if it is needed. Anything that adds or changes a dependency goes to the owner.
 - Do not use `opencode run --auto` to delegate: it approves those commands without asking.
 
