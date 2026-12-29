@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ListRow } from './ListRow';
 
 function renderListRow(props: {
-  to: string;
+  to?: string;
   title: string;
   detail?: string;
   value?: ReactNode;
@@ -33,5 +33,12 @@ describe('ListRow', () => {
     renderListRow({ to: '/exercises', title: 'Remo', value: '50 kg' });
 
     expect(screen.getByText('50 kg')).toBeInTheDocument();
+  });
+
+  it('without a path, shows the title and renders no link', () => {
+    renderListRow({ title: 'Remo' });
+
+    expect(screen.getByText('Remo')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
