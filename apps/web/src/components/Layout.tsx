@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { strings } from '../strings.es';
 import { Icon, type IconName } from './Icon';
 
@@ -28,10 +28,15 @@ const linkClass =
   'group flex min-h-20 flex-col items-center justify-center gap-1 text-sm text-muted aria-[current=page]:font-semibold aria-[current=page]:text-primary';
 
 export function Layout() {
+  const { pathname } = useLocation();
+
   return (
     <div className="flex h-dvh flex-col">
       <title>{strings.appName}</title>
-      <main className="flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
+      <main
+        key={pathname}
+        className="flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
+      >
         <div className="mx-auto max-w-xl p-5">
           <Outlet />
         </div>
