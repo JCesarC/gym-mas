@@ -20,8 +20,8 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '^dexie(/|$)',
-              message: 'Use a repository from apps/web/src/db/.',
+              regex: '^dexie([-/]|$)',
+              message: 'Use a repository or a hook from apps/web/src/db/.',
             },
           ],
         },
