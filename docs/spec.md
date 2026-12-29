@@ -118,7 +118,7 @@ Details that matter in the gym:
 - The rest timer is computed from timestamps, so it is still right after locking the phone. The alert is only guaranteed while the app is open.
 - A new app version never reloads the page during an active workout; it asks first.
 - Appearance follows the phone unless the user chooses otherwise. The choice belongs to each device: it is kept in `localStorage`, not in `Preferences`, and does not sync.
-- On wide screens the navigation is a side menu. Lists with detail and charts side by side come in M2 and M3, because until sync exists the data stays on one device.
+- On wide screens the navigation is a side menu, and lists, forms and settings use two columns. Lists with detail and charts side by side come in M2 and M3, because until sync exists the data stays on one device.
 
 ## 7. Milestones
 
@@ -195,8 +195,9 @@ One task, one branch. In the order of the table unless "Needs" says otherwise; t
 | T-21 | Playwright setup, for checking each screen | T-19 |
 | T-05 | Exercises: list, search, filters and last weight | T-16, T-19 |
 | T-22 | Exercises: create, edit and delete | T-05 |
-| T-06 | Routines screen | T-22 |
-| T-20 | Side menu on wide screens | T-06 |
+| T-20 | Wide screens: side menu and two columns | T-22 |
+| T-06 | Routines: list, create and edit with their exercises | T-20 |
+| T-23 | Routines: reorder, duplicate and delete | T-06 |
 | T-07 | Today screen; start, resume and finish a workout | T-06 |
 | T-08 | Active workout: barbell, log, prefill, edit and skip sets | T-07 |
 | T-09 | Rest timer and screen wake lock | T-08 |
