@@ -67,4 +67,4 @@ Before writing a control, look in `apps/web/src/components/`. If something is mi
 
 ## Desktop
 
-From `lg` (1024 px), the bar becomes a side menu and the content uses the width: list and detail side by side. The active workout keeps one column.
+From `lg` (1024 px), the bar becomes a side menu on the left, and the content grows to `max-w-5xl`, with lists, form fields and settings in two columns. List and detail side by side come in M2. The active workout keeps one column.

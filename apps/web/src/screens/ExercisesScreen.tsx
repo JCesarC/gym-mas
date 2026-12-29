@@ -69,13 +69,15 @@ export function ExercisesScreen() {
           </Link>
         }
       />
-      <div className="flex flex-col gap-3">
-        <SearchField
-          label={strings.exercises.search}
-          value={query}
-          onChange={setQuery}
-        />
-        <div className="flex gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="lg:flex-1">
+          <SearchField
+            label={strings.exercises.search}
+            value={query}
+            onChange={setQuery}
+          />
+        </div>
+        <div className="flex gap-3 lg:flex-1">
           <Select
             label={strings.exercises.muscleGroup}
             options={muscleGroupOptions}
@@ -105,7 +107,7 @@ export function ExercisesScreen() {
               }
             />
           ) : (
-            <ul>
+            <ul className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:[&>li:nth-child(2)]:border-t-0">
               {filtered.map((exercise) => {
                 const lastWeight = lastWeights.get(exercise.id);
                 return (

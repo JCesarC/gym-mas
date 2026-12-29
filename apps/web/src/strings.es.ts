@@ -11,7 +11,7 @@ export const strings = {
   settings: {
     back: 'Volver a Hoy',
     appearance: 'Apariencia',
-    appearanceDetail: 'Auto sigue la apariencia de tu teléfono.',
+    appearanceDetail: 'Auto sigue la apariencia de tu dispositivo.',
     themes: { auto: 'Auto', light: 'Clara', dark: 'Oscura' },
     bodyWeightUnit: 'Unidad de peso corporal',
     exerciseUnit: 'Unidad de ejercicios',
@@ -45,6 +45,7 @@ export const strings = {
     },
     unit: 'Unidad',
     unitDefault: 'La de Ajustes',
+    choose: 'Elige uno',
     save: 'Guardar ejercicio',
     saveError: 'No se pudo guardar. Inténtalo de nuevo.',
     remove: 'Borrar ejercicio',

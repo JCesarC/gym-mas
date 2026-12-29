@@ -84,7 +84,7 @@ export function ExerciseForm({
   return (
     <form className="flex flex-col gap-5" onSubmit={onSubmit}>
       <Card>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:items-start">
           <div className="flex flex-col gap-2">
             <span className="font-medium" aria-hidden="true">
               {strings.exercises.kind}
@@ -123,6 +123,7 @@ export function ExerciseForm({
                 value={muscleGroup}
                 onChange={setMuscleGroup}
                 required
+                emptyLabel={strings.exercises.choose}
               />
             </div>
           ) : null}
@@ -136,6 +137,7 @@ export function ExerciseForm({
               value={equipment}
               onChange={setEquipment}
               required
+              emptyLabel={strings.exercises.choose}
             />
           </div>
           {kind === 'strength' ? (
@@ -175,7 +177,13 @@ export function ExerciseForm({
           {strings.exercises.saveError}
         </p>
       ) : null}
-      <Button type="submit" variant="primary" size="lg" disabled={saving}>
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        disabled={saving}
+        className="lg:self-end lg:px-10"
+      >
         {strings.exercises.save}
       </Button>
     </form>

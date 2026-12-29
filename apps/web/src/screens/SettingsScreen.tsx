@@ -29,7 +29,7 @@ export function SettingsScreen() {
         title={strings.nav.settings}
         back={{ to: '/', label: strings.settings.back }}
       />
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
         <Card>
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">
