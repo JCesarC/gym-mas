@@ -65,6 +65,7 @@ Expected values for calculations come from the card. The executor never changes 
 - Check the installed version of a library in `node_modules` before using an API you are not sure about.
 - TypeScript strict: no `any`, no `@ts-ignore`, no disabled lint rules or skipped tests.
 - Calculations go in `packages/core`. Components never access Dexie directly; they use repositories.
+- `dexie` and `dexie-react-hooks` are imported only inside `apps/web/src/db/`, which exports its own hooks over the repositories, such as `usePreferences()` and `useExercises()`. Screens and components use those hooks, never `useLiveQuery`.
 - UI text goes in `apps/web/src/strings.es.ts`, in Spanish.
 - Few comments, only to document. Code, commits and docs in English.
 - Test data is invented. Never use real body or workout data.
