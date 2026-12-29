@@ -6,7 +6,12 @@ import tseslint from 'typescript-eslint';
 const skippedTestMessage = 'Skipped, focused or pending tests are not allowed.';
 
 export default defineConfig([
-  globalIgnores(['**/dist/', '**/coverage/']),
+  globalIgnores([
+    '**/dist/',
+    '**/coverage/',
+    '**/test-results/',
+    '**/playwright-report/',
+  ]),
   js.configs.recommended,
   tseslint.configs.strict,
   {
