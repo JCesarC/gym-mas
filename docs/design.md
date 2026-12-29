@@ -46,6 +46,7 @@ Nothing smaller than 12 px. Sentence case, no all caps.
 - Buttons `rounded-3xl`. Icon buttons, filters and segmented controls `rounded-full`.
 - Every control is at least 48 px high; the main action of a screen, 64 px.
 - Lists live inside a card, separated by `border-soft`.
+- Dialogs are only for confirming something hard to undo: a card in the center over `backdrop:bg-black/50`, the one fixed color allowed. The safe button goes first.
 
 ## Components
 

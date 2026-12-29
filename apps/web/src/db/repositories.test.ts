@@ -1,6 +1,12 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Exercise, Routine, Workout, WorkoutSet } from '@gymmas/core';
+import type {
+  Exercise,
+  Routine,
+  RoutineItem,
+  Workout,
+  WorkoutSet,
+} from '@gymmas/core';
 import { createDatabase } from './database';
 import type { NewEntity } from './repository';
 import { createRepositories } from './repositories';
@@ -486,5 +492,63 @@ describe('persistence', () => {
     ]);
     expect((await secondRepos.preferences.get()).exerciseUnit).toBe('lb');
     second.close();
+  });
+});
+
+describe('listByExercise', () => {
+  const newItem = (exerciseId: string): RoutineItem => ({
+    exerciseId,
+    targetSets: 3,
+    repMin: 8,
+    repMax: 12,
+    restSec: 90,
+    targetMinutes: 45,
+  });
+
+  it('returns an empty list when no routine has the exercise', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const exercise = await repos.exercises.create(createdExercise());
+    await repos.routines.create(newRoutine(1));
+
+    expect(await repos.routines.listByExercise(exercise.id)).toEqual([]);
+    db.close();
+  });
+
+  it('returns the routines with the exercise by position, not creation order', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const exercise = await repos.exercises.create(createdExercise());
+    const atPosition2 = await repos.routines.create({
+      ...newRoutine(2),
+      items: [newItem(exercise.id)],
+    });
+    await repos.routines.create(newRoutine(3));
+    const atPosition1 = await repos.routines.create({
+      ...newRoutine(1),
+      items: [newItem(exercise.id)],
+    });
+
+    const ids = (await repos.routines.listByExercise(exercise.id)).map(
+      (routine) => routine.id,
+    );
+
+    expect(ids).toEqual([atPosition1.id, atPosition2.id]);
+    db.close();
+  });
+
+  it('returns an empty list when the only routine with the exercise is removed', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const exercise = await repos.exercises.create(createdExercise());
+    const routine = await repos.routines.create({
+      ...newRoutine(1),
+      items: [newItem(exercise.id)],
+    });
+
+    await repos.routines.remove(routine.id);
+
+    expect(await repos.routines.listByExercise(exercise.id)).toEqual([]);
+    db.close();
   });
 });
