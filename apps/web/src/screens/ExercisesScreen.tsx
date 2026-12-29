@@ -1,7 +1,5 @@
 import {
-  equipmentSchema,
   filterExercises,
-  muscleGroupSchema,
   resolveExerciseUnit,
   type Exercise,
   type Equipment,
@@ -10,26 +8,19 @@ import {
   type WeightUnit,
 } from '@gymmas/core';
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
-import { FilterSelect } from '../components/FilterSelect';
+import { Icon } from '../components/Icon';
 import { ListRow } from '../components/ListRow';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { SearchField } from '../components/SearchField';
+import { Select } from '../components/Select';
 import { useExercises, useLastWeights, usePreferences } from '../db/hooks';
 import { formatWeight } from '../format';
+import { equipmentOptions, muscleGroupOptions } from '../options';
 import { strings } from '../strings.es';
-
-const muscleGroupOptions = muscleGroupSchema.options.map((value) => ({
-  value,
-  label: strings.muscleGroups[value],
-}));
-
-const equipmentOptions = equipmentSchema.options.map((value) => ({
-  value,
-  label: strings.equipment[value],
-}));
 
 function lastWeightValue(
   exercise: Exercise,
@@ -66,7 +57,18 @@ export function ExercisesScreen() {
 
   return (
     <div className="flex flex-col gap-5">
-      <ScreenHeader title={strings.nav.exercises} />
+      <ScreenHeader
+        title={strings.nav.exercises}
+        action={
+          <Link
+            to="/exercises/new"
+            aria-label={strings.exercises.add}
+            className="flex size-12 items-center justify-center rounded-full bg-soft"
+          >
+            <Icon name="add" />
+          </Link>
+        }
+      />
       <div className="flex flex-col gap-3">
         <SearchField
           label={strings.exercises.search}
@@ -74,13 +76,13 @@ export function ExercisesScreen() {
           onChange={setQuery}
         />
         <div className="flex gap-3">
-          <FilterSelect
+          <Select
             label={strings.exercises.muscleGroup}
             options={muscleGroupOptions}
             value={muscleGroup}
             onChange={setMuscleGroup}
           />
-          <FilterSelect
+          <Select
             label={strings.exercises.equipment}
             options={equipmentOptions}
             value={equipment}
@@ -109,6 +111,7 @@ export function ExercisesScreen() {
                 return (
                   <ListRow
                     key={exercise.id}
+                    to={`/exercises/${exercise.id}`}
                     title={exercise.name}
                     detail={`${strings.muscleGroups[exercise.muscleGroup]} · ${strings.equipment[exercise.equipment]}`}
                     value={lastWeightValue(exercise, lastWeight, preferences)}
