@@ -8,11 +8,13 @@ export function ListRow({
   title,
   detail,
   value,
+  onSelect,
 }: {
   to?: string;
   title: string;
   detail?: string;
   value?: ReactNode;
+  onSelect?: () => void;
 }) {
   const content = (
     <>
@@ -24,6 +26,8 @@ export function ListRow({
         <span className="font-semibold">{value}</span>
       ) : to !== undefined ? (
         <Icon name="next" />
+      ) : onSelect !== undefined ? (
+        <Icon name="add" />
       ) : null}
     </>
   );
@@ -34,6 +38,14 @@ export function ListRow({
         <Link to={to} className="flex min-h-16 items-center gap-3 py-2">
           {content}
         </Link>
+      ) : onSelect !== undefined ? (
+        <button
+          type="button"
+          onClick={onSelect}
+          className="flex min-h-16 w-full items-center gap-3 py-2 text-left"
+        >
+          {content}
+        </button>
       ) : (
         <div className="flex min-h-16 items-center gap-3 py-2">{content}</div>
       )}

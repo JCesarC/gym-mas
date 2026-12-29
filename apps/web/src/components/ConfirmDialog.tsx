@@ -1,5 +1,6 @@
-import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Button } from './Button';
+import { Dialog } from './Dialog';
 
 export function ConfirmDialog({
   title,
@@ -17,25 +18,12 @@ export function ConfirmDialog({
   onCancel: () => void;
 }) {
   const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    return () => {
-      dialog?.close();
-    };
-  }, []);
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onCancel();
-      }}
+    <Dialog
+      labelledBy={titleId}
       className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-3xl bg-surface p-5 text-content backdrop:bg-black/50"
+      onCancel={onCancel}
     >
       <div className="flex flex-col gap-4">
         <h2 id={titleId} className="text-lg font-semibold break-words">
@@ -51,6 +39,6 @@ export function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

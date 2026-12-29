@@ -57,6 +57,33 @@ export const strings = {
     removeConfirm: 'Borrar',
     cancel: 'Cancelar',
   },
+  routines: {
+    add: 'Crear rutina',
+    edit: 'Editar rutina',
+    back: 'Volver a Rutinas',
+    emptyTitle: 'Aún no tienes rutinas',
+    emptyDetail: 'Crea una con los ejercicios que haces juntos.',
+    count: (total: number) =>
+      total === 0
+        ? 'Sin ejercicios'
+        : total === 1
+          ? '1 ejercicio'
+          : `${total} ejercicios`,
+    name: 'Nombre',
+    nameHint: 'Escribe un nombre',
+    exercises: 'Ejercicios',
+    addExercises: 'Agregar ejercicios',
+    done: 'Listo',
+    allAdded: 'Ya agregaste todos tus ejercicios.',
+    removeExercise: (name: string) => `Quitar ${name}`,
+    sets: 'Series',
+    repMin: 'Reps mínimas',
+    repMax: 'Reps máximas',
+    rest: 'Descanso (s)',
+    minutes: 'Minutos',
+    save: 'Guardar rutina',
+    saveError: 'No se pudo guardar. Inténtalo de nuevo.',
+  },
   muscleGroups: {
     chest: 'Pecho',
     back: 'Espalda',
