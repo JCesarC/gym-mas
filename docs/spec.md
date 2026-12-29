@@ -197,7 +197,7 @@ One task, one branch. In the order of the table unless "Needs" says otherwise; t
 | T-22 | Exercises: create, edit and delete | T-05 |
 | T-20 | Wide screens: side menu and two columns | T-22 |
 | T-06 | Routines: list, create and edit with their exercises | T-20 |
-| T-23 | Routines: reorder, duplicate and delete | T-06 |
+| T-23 | Routines: reorder them and their exercises, duplicate and delete | T-06 |
 | T-07 | Today screen; start, resume and finish a workout | T-06 |
 | T-08 | Active workout: barbell, log, prefill, edit and skip sets | T-07 |
 | T-09 | Rest timer and screen wake lock | T-08 |
