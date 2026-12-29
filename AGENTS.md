@@ -71,6 +71,16 @@ Expected values for calculations come from the card. The executor never changes 
 - Test data is invented. Never use real body or workout data.
 - If something is missing or unclear, stop and ask in the report. Do not guess or fake it.
 
+## Delegating to the local model
+
+A session can hand a bounded, mechanical subtask to the local model: docstrings, first unit tests, log summaries, repetitive refactors. In Claude Code the tool is `delegate_to_opencode`, from the owner's local MCP server `opencode-local`. A whole card is delegated only when the owner asks.
+
+- The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
+- After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
+- If it fails or drifts, fix the result yourself instead of retrying in a loop.
+- Package managers (`npx`, `npm`, `pnpm` and similar) need approval. The command is rejected and comes back as `NEEDS APPROVAL: <command>`. The session that delegated decides, and runs it itself if it is needed. Anything that adds or changes a dependency goes to the owner.
+- Do not use `opencode run --auto` to delegate: it approves those commands without asking.
+
 ## Git
 
 - Branch from `main`: `<type>/<milestone>-<description>`, for example `feat/m1-rest-timer`.
