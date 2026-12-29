@@ -17,7 +17,7 @@ Roles are not tied to a model or tool. Whoever fills a role follows its rules.
 ## The loop
 
 1. The coordinator writes `docs/tasks/T-XX.md`.
-2. Once the card is in `main`, the coordinator delegates it to the local model, as described in "Delegating to the local model". The owner can instead start a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
+2. The coordinator delegates it to the local model, as described in "Delegating to the local model". The owner can instead start a **new** executor session: `Do docs/tasks/T-XX.md. Follow AGENTS.md.`
 3. The executor works on its branch, runs `pnpm check`, commits and fills in the Report section of the card. Then it pushes the branch and opens a pull request to `main`, with `.github/pull_request_template.md` filled in.
 4. The coordinator reviews the card, the report and `git diff main...HEAD`, not the whole repo. Result: approved, or a short list of fixes added to the card.
 5. The owner tests the "Check by hand" steps and does a squash merge.
@@ -76,7 +76,9 @@ Expected values for calculations come from the card. The executor never changes 
 The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. In Claude Code the tool is `delegate_to_opencode`, from the owner's local MCP server `opencode-local`.
 
 - Delegate a card in parts of a few files each, with the same `session_id`. Each call has a limit of 180 seconds.
-- In a delegated card, the local model only edits files. The coordinator creates the branch, runs `pnpm check`, fills in the report, commits and opens the pull request.
+- The coordinator creates the branch, with the card as its first commit, and runs `pnpm check` and `pnpm e2e` after each part.
+- When the review passes, the coordinator gives the local model the results, and the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
+- The local model cannot merge, force-push or push to `main`: those commands also come back as `NEEDS APPROVAL`.
 - The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
 - After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
 - Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report.
@@ -103,4 +105,4 @@ New dependency, architecture or data model change, deleting files outside the ca
 | --- | --- |
 | `pnpm dev` | Runs the web app |
 | `pnpm check` | Lint, types, unit tests and build. Must pass before every commit |
-| `pnpm e2e` | Playwright tests (from T-13) |
+| `pnpm e2e` | Playwright tests on the built app. Needs Chrome. Not part of the CI until T-13 |
