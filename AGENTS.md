@@ -1,6 +1,6 @@
 # Working agreement
 
-Product and architecture live in `docs/spec.md`. This file says how we work. If a task card and the spec disagree, stop and report it.
+Product and architecture live in `docs/spec.md`, and visual design in `docs/design.md`. This file says how we work. If a task card and the spec disagree, stop and report it.
 
 ## Roles
 
