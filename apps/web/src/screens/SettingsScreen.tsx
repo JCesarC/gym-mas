@@ -1,5 +1,6 @@
+import { ScreenHeader } from '../components/ScreenHeader';
 import { strings } from '../strings.es';
 
 export function SettingsScreen() {
-  return <h1 className="text-2xl font-bold">{strings.nav.settings}</h1>;
+  return <ScreenHeader title={strings.nav.settings} />;
 }

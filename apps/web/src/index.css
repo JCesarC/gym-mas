@@ -1,15 +1,29 @@
+@import '@fontsource-variable/lexend';
 @import 'tailwindcss';
 
 @theme {
-  --color-background: #121417;
-  --color-surface: #1e2227;
-  --color-content: #f4f5f6;
-  --color-muted: #a9b0b8;
-  --color-accent: #ff9f43;
+  --font-sans: 'Lexend Variable', system-ui, sans-serif;
+  --color-background: light-dark(#e9f1fb, #172848);
+  --color-surface: light-dark(#ffffff, #21365e);
+  --color-soft: light-dark(#d5e4f7, #2e4676);
+  --color-content: light-dark(#14284b, #f0f5ff);
+  --color-muted: light-dark(#4b6087, #b0c2e2);
+  --color-primary: light-dark(#1f5fd1, #8db9ff);
+  --color-on-primary: light-dark(#ffffff, #10213f);
+  --color-highlight: light-dark(#ffc83d, #ffd261);
+  --color-on-highlight: #14284b;
 }
 
 @layer base {
   :root {
+    color-scheme: light dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
     color-scheme: dark;
   }
 

@@ -10,6 +10,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/lexend": "6.0.1",
     "@gymmas/core": "workspace:*",
     "dexie": "4.4.7",
     "dexie-react-hooks": "4.4.0",
