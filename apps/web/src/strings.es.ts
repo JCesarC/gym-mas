@@ -83,6 +83,29 @@ export const strings = {
     minutes: 'Minutos',
     save: 'Guardar rutina',
     saveError: 'No se pudo guardar. Inténtalo de nuevo.',
+    duplicate: 'Duplicar rutina',
+    copyName: (name: string) => `${name.slice(0, 72)} (copia)`,
+    remove: 'Borrar rutina',
+    removeTitle: (name: string) => `¿Borrar “${name}”?`,
+    removeDetail: 'Tus ejercicios y entrenamientos pasados no cambian.',
+    removeConfirm: 'Borrar',
+    cancel: 'Cancelar',
+  },
+  targets: {
+    none: 'Sin objetivos',
+    serie: 'serie',
+    series: 'series',
+    reps: 'reps',
+  },
+  sort: {
+    handle: (name: string) => `Mover ${name}`,
+    role: 'elemento que se puede mover',
+    instructions:
+      'Presiona espacio para levantarlo, muévelo con las flechas y presiona espacio para soltarlo. Escape cancela.',
+    lifted: (name: string) => `${name} levantado.`,
+    position: (name: string, position: number, total: number) =>
+      `${name}, posición ${position} de ${total}.`,
+    cancelled: (name: string) => `${name} volvió a su lugar.`,
   },
   muscleGroups: {
     chest: 'Pecho',
