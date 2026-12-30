@@ -4,26 +4,27 @@ import {
   type Routine,
   type RoutineItem,
 } from '@gymmas/core';
+import { arrayMove } from '@dnd-kit/sortable';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ExercisePicker } from '../components/ExercisePicker';
-import { IconButton } from '../components/IconButton';
-import { NumberField } from '../components/NumberField';
+import { RoutineItemCard } from '../components/RoutineItemCard';
+import { SortableItem, SortableList } from '../components/SortableList';
 import { strings } from '../strings.es';
 
 export function RoutineForm({
-  routine,
+  initial,
   exercises,
   onSave,
 }: {
-  routine?: Routine;
+  initial?: Pick<Routine, 'name' | 'items'>;
   exercises: readonly Exercise[];
   onSave: (input: Pick<Routine, 'name' | 'items'>) => Promise<void>;
 }) {
-  const [name, setName] = useState(routine?.name ?? '');
-  const [items, setItems] = useState<RoutineItem[]>(routine?.items ?? []);
+  const [name, setName] = useState(initial?.name ?? '');
+  const [items, setItems] = useState<RoutineItem[]>(initial?.items ?? []);
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -54,6 +55,16 @@ export function RoutineForm({
     setItems((prev) => prev.filter((item) => item.exerciseId !== exerciseId));
   }
 
+  function moveItem(id: string, overId: string) {
+    setItems((prev) =>
+      arrayMove(
+        prev,
+        prev.findIndex((item) => item.exerciseId === id),
+        prev.findIndex((item) => item.exerciseId === overId),
+      ),
+    );
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
@@ -70,6 +81,13 @@ export function RoutineForm({
   const available = exercises.filter(
     (exercise) => exercise.deletedAt === null && !addedIds.has(exercise.id),
   );
+
+  const rows = items.flatMap((item) => {
+    const exercise = exercises.find(
+      (candidate) => candidate.id === item.exerciseId,
+    );
+    return exercise === undefined ? [] : [{ item, exercise }];
+  });
 
   return (
     <>
@@ -93,95 +111,29 @@ export function RoutineForm({
           </div>
         </Card>
         <h2 className="text-lg font-semibold">{strings.routines.exercises}</h2>
-        {items.length > 0 ? (
-          <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
-            {items.map((item) => {
-              const exercise = exercises.find(
-                (candidate) => candidate.id === item.exerciseId,
-              );
-              if (exercise === undefined) {
-                return null;
-              }
-              return (
-                <li key={item.exerciseId}>
-                  <Card>
-                    <div
-                      role="group"
-                      aria-label={exercise.name}
-                      className="flex flex-col gap-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <h3 className="min-w-0 flex-1 break-words font-medium">
-                          {exercise.name}
-                        </h3>
-                        <IconButton
-                          icon="remove"
-                          label={strings.routines.removeExercise(exercise.name)}
-                          onClick={() => removeItem(exercise.id)}
-                        />
-                      </div>
-                      {exercise.kind === 'cardio' ? (
-                        <div className="grid grid-cols-2 gap-3">
-                          <NumberField
-                            label={strings.routines.minutes}
-                            value={item.targetMinutes}
-                            min={1}
-                            max={600}
-                            onChange={(value) =>
-                              updateItem(exercise.id, {
-                                targetMinutes: value,
-                              })
-                            }
-                          />
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-3">
-                          <NumberField
-                            label={strings.routines.sets}
-                            value={item.targetSets}
-                            min={1}
-                            max={20}
-                            onChange={(value) =>
-                              updateItem(exercise.id, {
-                                targetSets: value,
-                              })
-                            }
-                          />
-                          <NumberField
-                            label={strings.routines.rest}
-                            value={item.restSec}
-                            min={0}
-                            max={900}
-                            onChange={(value) =>
-                              updateItem(exercise.id, { restSec: value })
-                            }
-                          />
-                          <NumberField
-                            label={strings.routines.repMin}
-                            value={item.repMin}
-                            min={1}
-                            max={100}
-                            onChange={(value) =>
-                              updateItem(exercise.id, { repMin: value })
-                            }
-                          />
-                          <NumberField
-                            label={strings.routines.repMax}
-                            value={item.repMax}
-                            min={1}
-                            max={100}
-                            onChange={(value) =>
-                              updateItem(exercise.id, { repMax: value })
-                            }
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
+        {rows.length > 0 ? (
+          <Card>
+            <SortableList
+              items={rows.map(({ exercise }) => exercise)}
+              onMove={moveItem}
+            >
+              {rows.map(({ item, exercise }) => (
+                <SortableItem
+                  key={exercise.id}
+                  id={exercise.id}
+                  name={exercise.name}
+                  className="border-soft not-first:border-t"
+                >
+                  <RoutineItemCard
+                    exercise={exercise}
+                    item={item}
+                    onChange={(changes) => updateItem(exercise.id, changes)}
+                    onRemove={() => removeItem(exercise.id)}
+                  />
+                </SortableItem>
+              ))}
+            </SortableList>
+          </Card>
         ) : null}
         <Button onClick={() => setPicking(true)}>
           {strings.routines.addExercises}

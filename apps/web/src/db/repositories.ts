@@ -84,6 +84,23 @@ export function createRepositories(db: Database) {
             source: 'self',
           });
         }),
+
+      reorder: (ids: readonly string[]): Promise<void> =>
+        db.transaction('rw', db.routines, async () => {
+          const rows = await db.routines.toArray();
+          const now = new Date().toISOString();
+          for (const [position, id] of ids.entries()) {
+            const row = rows.find((routine) => routine.id === id);
+            if (
+              row === undefined ||
+              row.deletedAt !== null ||
+              row.position === position
+            ) {
+              continue;
+            }
+            await db.routines.update(id, { position, updatedAt: now });
+          }
+        }),
     },
 
     workouts: {

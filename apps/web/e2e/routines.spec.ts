@@ -55,6 +55,7 @@ test('creates and edits a routine', async ({ page }, testInfo) => {
     exact: true,
   });
   const sets = press.getByRole('spinbutton', { name: 'Series', exact: true });
+  await press.getByRole('button', { name: /^Press de hombros/ }).click();
   await sets.fill('4');
   await page
     .getByRole('button', { name: 'Guardar rutina', exact: true })
@@ -64,5 +65,6 @@ test('creates and edits a routine', async ({ page }, testInfo) => {
     .getByRole('link', { name: /^Empuje/ })
     .first()
     .click();
+  await press.getByRole('button', { name: /^Press de hombros/ }).click();
   await expect(sets).toHaveValue('4');
 });

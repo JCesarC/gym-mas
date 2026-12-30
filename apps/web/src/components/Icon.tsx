@@ -14,6 +14,7 @@ const paths = {
   back: 'm15 6-6 6 6 6',
   play: 'M8 5.5v13l10-6.5z',
   check: 'm5 12.5 4.5 4.5L19 7.5',
+  drag: 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',
 } as const;
 
 export type IconName = keyof typeof paths;

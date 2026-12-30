@@ -1,14 +1,32 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
+import { arrayMove } from '@dnd-kit/sortable';
 import { Card } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
-import { ListRow } from '../components/ListRow';
+import { RowText } from '../components/ListRow';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { SortableItem, SortableList } from '../components/SortableList';
+import { repositories } from '../db';
 import { useRoutines } from '../db/hooks';
 import { strings } from '../strings.es';
 
 export function RoutinesScreen() {
   const routines = useRoutines();
+  const [order, setOrder] = useState<string[] | null>(null);
+  const sorted =
+    order === null
+      ? (routines ?? [])
+      : (routines ?? []).toSorted(
+          (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+        );
+
+  function move(id: string, overId: string) {
+    const ids = sorted.map((routine) => routine.id);
+    const next = arrayMove(ids, ids.indexOf(id), ids.indexOf(overId));
+    setOrder(next);
+    repositories.routines.reorder(next).catch(() => setOrder(null));
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -33,16 +51,27 @@ export function RoutinesScreen() {
         </Card>
       ) : (
         <Card>
-          <ul className="lg:grid lg:grid-cols-2 lg:gap-x-8 lg:[&>li:nth-child(2)]:border-t-0">
-            {routines.map((routine) => (
-              <ListRow
+          <SortableList items={sorted} onMove={move}>
+            {sorted.map((routine) => (
+              <SortableItem
                 key={routine.id}
-                to={`/routines/${routine.id}`}
-                title={routine.name}
-                detail={strings.routines.count(routine.items.length)}
-              />
+                id={routine.id}
+                name={routine.name}
+                className="border-soft not-first:border-t"
+              >
+                <Link
+                  to={`/routines/${routine.id}`}
+                  className="flex min-h-16 items-center gap-3 py-2"
+                >
+                  <RowText
+                    title={routine.name}
+                    detail={strings.routines.count(routine.items.length)}
+                  />
+                  <Icon name="next" />
+                </Link>
+              </SortableItem>
             ))}
-          </ul>
+          </SortableList>
         </Card>
       )}
     </div>

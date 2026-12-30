@@ -606,3 +606,26 @@ describe('routines.add and exercises.listWithDeleted', () => {
     db.close();
   });
 });
+
+describe('routines.reorder', () => {
+  it('saves the order and writes only the rows that move', async () => {
+    const db = createDatabase(nextDbName());
+    const repos = createRepositories(db);
+    const a = await repos.routines.create(newRoutine(0));
+    const b = await repos.routines.create(newRoutine(1));
+    const c = await repos.routines.create(newRoutine(2));
+    const order = [c.id, a.id, b.id];
+
+    await repos.routines.reorder(order);
+    const moved = await repos.routines.list();
+    expect(moved.map((routine) => routine.id)).toEqual(order);
+    expect(moved.map((routine) => routine.position)).toEqual([0, 1, 2]);
+
+    const update = vi.spyOn(db.routines, 'update');
+    await repos.routines.reorder(order);
+    expect(update).not.toHaveBeenCalled();
+    expect(await repos.routines.list()).toEqual(moved);
+    update.mockRestore();
+    db.close();
+  });
+});
