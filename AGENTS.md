@@ -73,17 +73,21 @@ Expected values for calculations come from the card. The executor never changes 
 
 ## Delegating to the local model
 
-The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. In Claude Code the tool is `delegate_to_opencode`, from the owner's local MCP server `opencode-local`.
+The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. The tool is Orca orchestration: `orca orchestration worker-start --worktree current --agent opencode --spec "<task>"`. Read `orca skills get orchestration` first.
 
-- Delegate a card in parts of a few files each, with the same `session_id`. Each call has a limit of 180 seconds.
+- Delegate a card in parts of a few files each, one worker at a time, because all of them share the worktree.
+- If a worker is no longer needed or takes too long, stop it with `orca orchestration worker-stop --dispatch <id>` and check that it stopped. A worker left behind can resume later and change files.
+- Check `git status` before and after each delegation. Any change that was not asked for is reviewed or discarded.
 - The coordinator creates the branch, with the card as its first commit, and runs `pnpm check` and `pnpm e2e` after each part.
 - When the review passes, the coordinator gives the local model the results, and the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
-- The local model cannot merge, force-push or push to `main`: those commands also come back as `NEEDS APPROVAL`.
+- The local model never merges, force-pushes or pushes to `main`. Those requests are always rejected.
 - The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
 - After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
 - Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report.
-- Package managers (`npx`, `npm`, `pnpm` and similar) need approval. The command is rejected and comes back as `NEEDS APPROVAL: <command>`. The session that delegated decides, and runs it itself if it is needed. Anything that adds or changes a dependency goes to the owner.
-- Do not use `opencode run --auto` to delegate: it approves those commands without asking.
+- `opencode.json` makes `delegate` the default agent in this repo. It can edit files, and it runs only `pnpm test` and `pnpm lint` without asking. The agent itself is in the owner's `~/.config/opencode/agent/delegate.md`.
+- Any other command asks in the worker's terminal and waits there, also `git`, `gh` and the `orca` command that sends its report. Rejecting a request ends the turn of the worker. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
+- A plugin that rewrites commands, such as caveman, changes the text that the rules compare. The rules for the rewritten commands have paths of one computer, so they go in `.opencode/opencode.json`, which is not committed.
+- Do not use `--auto` in OpenCode: it approves those commands without asking.
 
 ## Git
 
