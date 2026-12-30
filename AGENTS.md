@@ -76,7 +76,7 @@ Expected values for calculations come from the card. The executor never changes 
 The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. The tool is Orca orchestration: `orca orchestration worker-start --worktree current --agent opencode --spec "<task>"`. Read `orca skills get orchestration` first.
 
 - Delegate a card in parts of a few files each, one worker at a time, because all of them share the worktree.
-- If a worker is no longer needed or takes too long, stop it with `orca orchestration worker-stop --dispatch <id>` and check that it stopped. A worker left behind can resume later and change files.
+- If a worker is no longer needed or takes too long, stop it with `orca orchestration worker-stop --dispatch <id>` and check that it stopped. That closes the process, but a worker stopped while it waits for approval leaves its OpenCode session suspended, and the session can resume later and change files. Delete that session with `opencode session delete <id>`, only if the coordinator started it.
 - Check `git status` before and after each delegation. Any change that was not asked for is reviewed or discarded.
 - The coordinator creates the branch, with the card as its first commit, and runs `pnpm check` and `pnpm e2e` after each part.
 - When the review passes, the coordinator gives the local model the results, and the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
