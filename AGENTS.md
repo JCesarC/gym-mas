@@ -84,8 +84,8 @@ The local model does the heavy work: code, tests, repetitive refactors and log s
 - The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
 - After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
 - Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report.
-- `opencode.json` makes `delegate` the default agent in this repo. It can edit files, and it runs only `pnpm test` and `pnpm lint` without asking. The agent itself is in the owner's `~/.config/opencode/agent/delegate.md`.
-- Any other command asks in the worker's terminal and waits there, also `git`, `gh` and the `orca` command that sends its report. Rejecting a request ends the turn of the worker. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
+- `opencode.json` makes `delegate` the default agent in this repo. It can edit files, and it runs only `pnpm test`, `pnpm lint` and `orca orchestration send`, which sends its report, without asking. The agent itself is in the owner's `~/.config/opencode/agent/delegate.md`.
+- Any other command asks in the worker's terminal and waits there, also `git`, `gh` and the rest of `orca`. Rejecting a request ends the turn of the worker. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
 - A plugin that rewrites commands, such as caveman, changes the text that the rules compare. The rules for the rewritten commands have paths of one computer, so they go in `.opencode/opencode.json`, which is not committed.
 - Do not use `--auto` in OpenCode: it approves those commands without asking.
 

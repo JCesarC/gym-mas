@@ -6,7 +6,12 @@
       "permissions": [
         { "action": "shell", "resource": "*", "effect": "ask" },
         { "action": "shell", "resource": "pnpm test", "effect": "allow" },
-        { "action": "shell", "resource": "pnpm lint", "effect": "allow" }
+        { "action": "shell", "resource": "pnpm lint", "effect": "allow" },
+        {
+          "action": "shell",
+          "resource": "orca orchestration send *",
+          "effect": "allow"
+        }
       ]
     }
   }
