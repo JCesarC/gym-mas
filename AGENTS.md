@@ -73,20 +73,17 @@ Expected values for calculations come from the card. The executor never changes 
 
 ## Delegating to the local model
 
-The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews. The tool is Orca orchestration: `orca orchestration worker-start --worktree current --agent opencode --spec "<task>"`. Read `orca skills get orchestration` first.
+The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews, with Orca workers. The `coordinar` skill, in the owner's `~/.claude/skills/coordinar`, has the commands and how to clean up a worker.
 
-- Delegate a card in parts of a few files each, one worker at a time, because all of them share the worktree.
-- If a worker is no longer needed or takes too long, stop it with `orca orchestration worker-stop --dispatch <id>` and check that it stopped. That closes the process, but a worker stopped while it waits for approval leaves its OpenCode session suspended, and the session can resume later and change files. Delete that session with `opencode session delete <id>`, only if the coordinator started it.
-- Check `git status` before and after each delegation. Any change that was not asked for is reviewed or discarded.
-- The coordinator creates the branch, with the card as its first commit, and runs `pnpm check` and `pnpm e2e` after each part.
-- When the review passes, the coordinator gives the local model the results, and the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
-- The local model never merges, force-pushes or pushes to `main`. Those requests are always rejected.
+- Each task has its own worktree and branch, from an updated `main`. The card is its first commit. The coordinator never builds in the owner's folder, because that changes the preview they are using.
+- Delegate a card in parts of a few files each, one worker at a time per worktree.
 - The local model does not see the conversation. Put paths, signatures and expected values in the task, or point it to the card.
-- After each delegation, read `git diff` and run the tests that cover the change. Do not rely on its summary.
-- Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report.
-- `opencode.json` makes `delegate` the default agent in this repo. It can edit files, and it runs only `pnpm test`, `pnpm lint` and `orca orchestration send`, which sends its report, without asking. The agent itself is in the owner's `~/.config/opencode/agent/delegate.md`.
-- Any other command asks in the worker's terminal and waits there, also `git`, `gh` and the rest of `orca`. Rejecting a request ends the turn of the worker. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
-- A plugin that rewrites commands, such as caveman, changes the text that the rules compare. The rules for the rewritten commands have paths of one computer, so they go in `.opencode/opencode.json`, which is not committed.
+- After each part, the coordinator reads `git diff` and runs `pnpm check` and `pnpm e2e`. It does not rely on the worker's summary. Any change that was not asked for is reviewed or discarded.
+- Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report, or asks the owner to approve a stronger model.
+- Before the pull request, a worker that did not write the code reviews the diff against the card.
+- When the review passes, the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
+- The `delegate` agent edits files and runs `git`, `gh`, `pnpm test`, `pnpm lint` and `orca orchestration send` without asking. Merging, force-pushing and pushing to `main` are blocked. Any other command waits for approval in the worker's terminal, and rejecting it ends the worker's turn. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
+- The shared rules are in the owner's `~/.config/opencode/agent/delegate.md`. `opencode.json` only adds the test and lint commands of this repo. The last rule that matches wins, so a `*` rule there would cancel the shared ones.
 - Do not use `--auto` in OpenCode: it approves those commands without asking.
 
 ## Git
