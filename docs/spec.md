@@ -1,15 +1,17 @@
 # GymMás: Spec
 
-Status: draft v6 (2026-12-28), pending owner approval
+Status: draft v7 (2026-12-31), pending owner approval
 Project name: GymMás. Repo: `gym-mas`. Packages: `@gymmas/*` (no accent in code, packages or URLs)
 
-This file is the source of truth for product and architecture. Who does what, and how tasks move, is in `AGENTS.md`.
+This file is the source of truth for product and architecture. Who does what, and how tasks move, is in `AGENTS.md`. The design of the routine generator is in `docs/routine-generator.md`.
 
 ## 1. Goal
 
 An installable web app to log workouts and body weight, and to see progress. It must work with no signal inside the gym.
 
-The complete product has three ways to get help with training, all part of this spec:
+What sets it apart is the **routine generator** (M7): it builds a program from the goal, time, equipment and experience of the user, with rules based on scientific studies, and explains each decision.
+
+The complete product also has three ways to get help with training, all part of this spec:
 
 - **Claude through MCP** (M4): Claude reads the data and proposes routines.
 - **AI inside the app** (M5): the same help for people who do not use Claude.
@@ -21,7 +23,7 @@ First user: the owner. Clients come first and coaches second, but both are users
 
 ### Out of scope
 
-Calories or diet, wearables, native apps, social features, WhatsApp, payments, gym administration.
+Food log, meal plans, direct links with wearables, social features, WhatsApp, payments, gym administration. Native apps are also out, except the Android version of M9.
 
 ## 2. Principles
 
@@ -30,6 +32,7 @@ Calories or diet, wearables, native apps, social features, WhatsApp, payments, g
 3. **Fast with one hand.** Repeating the previous set takes one tap; changing weight or reps, three at most.
 4. **Others propose, the client approves.** Routines from Claude, the in-app AI or a coach arrive as drafts. The client activates them.
 5. **Private by default.** Body and training data is health data and belongs to the client. Real data never goes into the repo, tests or logs.
+6. **Show the evidence.** Every rule of the generator says if its evidence is strong, weak, or if it is our own decision. The app never promises results.
 
 ## 3. Stack
 
@@ -55,19 +58,24 @@ Every entity has `id` (UUID created on the device), `createdAt`, `updatedAt` and
 
 | Entity | Fields |
 | --- | --- |
-| Exercise | `name`, `kind` (`strength`, `cardio`), `muscleGroup`, `equipment`, `loadMode` (`total`, `per_side`, `bodyweight`), `unit?` (`kg`, `lb`; empty means the general setting) |
-| Routine | `name`, `position`, `status` (`draft`, `active`), `source` (`self`, `claude`, `app_ai`, `coach`), `items[]`: `exerciseId`, `targetSets`, `repMin`, `repMax`, `restSec`, `targetMinutes` (cardio) |
+| Exercise | `name`, `kind` (`strength`, `cardio`), `muscleGroup` (the main one), `secondaryMuscles[]` (M2), `pattern?` (M2), `gear[]` (M2), `equipment`, `loadMode` (`total`, `per_side`, `bodyweight`), `unit?` (`kg`, `lb`; empty means the general setting) |
+| Routine | `name`, `position`, `status` (`draft`, `active`), `source` (`self`, `claude`, `app_ai`, `coach`, `generator`), `programId?` (M7), `items[]`: `exerciseId`, `targetSets`, `repMin`, `repMax`, `restSec`, `targetMinutes` (cardio) |
 | Workout | `routineId?`, `startedAt`, `finishedAt?`, `notes?` |
 | WorkoutSet | `workoutId`, `exerciseId`, `position`, `type` (`warmup`, `work`), `weight?`, `unit?`, `reps?`, `effort?` (1 to 10), `durationSec?`, `distanceM?`, `completedAt` |
 | BodyMetric | `measuredAt`, `weight?`, `unit?`, `waistCm?`, `notes?` |
 | Preferences | `bodyWeightUnit` (`kg`, `lb`), `exerciseUnit` (`kg`, `lb`) |
-| Profile (M5) | `goal`, `daysPerWeek`, `equipment[]`, `limitations?` |
+| Profile (M7) | `goal` (`fat_loss`, `muscle_gain`, `recomposition`, `health`), `experience` (`new`, `intermediate`, `advanced`), `daysPerWeek`, `minutesPerSession`, `equipment[]`, `gear[]`, `excludedExerciseIds[]`, `excludedPatterns[]`, `birthYear`, `sex` (`male`, `female`), `heightCm`, `dailyActivity` (`low`, `medium`, `high`), `clearedAt?`, `noDailyTargets` |
+| Program (M7) | `status` (`draft`, `active`, `ended`), `startedAt?`, `endedAt?`, `profile` (a copy), `rulesVersion`, `decisions[]`: `ruleId`, `values`; `cardioMinutes` |
+| NutritionTarget (M8) | `startsOn`, `kcal`, `proteinG`, `decisions[]` |
+| WeeklyCheck (M8) | `weekStart`, `metTargets` (`yes`, `partly`, `no`), `ignored[]`: `ruleId` |
 | CoachLink (M6) | `coachId`, `clientId`, `permissions[]` (`view_progress`, `assign_routines`), `grantedAt`, `revokedAt?` |
 
 Rules:
 
 - Timestamps are ISO 8601 strings in UTC. `deletedAt` is `null` while the row is alive.
 - `muscleGroup` is one of `chest`, `back`, `shoulders`, `biceps`, `triceps`, `quads`, `hamstrings`, `glutes`, `calves`, `core`, `full_body`, `cardio`, `other`.
+- `pattern` is one of `squat`, `hinge`, `horizontal_push`, `horizontal_pull`, `vertical_push`, `vertical_pull`, `isolation`, `core`, `cardio`. The generator does not use an exercise without it.
+- `gear` is what an exercise needs besides its equipment: `bench`, `pull_up_bar`, `dip_bars`.
 - `equipment` is one of `barbell`, `dumbbell`, `machine`, `cable`, `smith`, `bodyweight`, `kettlebell`, `band`, `cardio_machine`, `other`.
 - `status` and `source` exist from M1, although M1 only uses `active` and `self`. From M3 on, every server row has a `userId`. M4 to M6 build on these without changing existing data.
 - Body weight and exercise weight have separate unit settings, for example body weight in kg and machines in lb.
@@ -79,6 +87,7 @@ Rules:
 - Deleting an exercise only sets `deletedAt`: it leaves the list and can no longer be picked. The app asks first, and names the routines that use it. Those routines and past workouts keep it and show its name.
 - `bodyweight` stores only added weight. It counts for sets and reps, not for volume or estimated max.
 - At most one workout has no `finishedAt`: the active one.
+- At most one program is `active`.
 - `Preferences` is a normal entity with a single row, so it syncs like the rest.
 - The `Preferences` row and the preloaded exercises have fixed ids, equal on every device, so sync does not duplicate them. That is why the key of every server row is `userId` plus `id`.
 
@@ -91,7 +100,7 @@ Pure functions in `packages/core`, no I/O. Only `work` sets count. Weeks start o
 | Volume | Sum of kg × reps; `per_side` counts double |
 | Estimated 1RM | Epley: kg × (1 + reps / 30), for sets of 2 to 12 reps. One rep returns the weight itself; above 12 reps returns nothing |
 | Records | Heaviest weight and best estimated 1RM per exercise |
-| Weekly sets | Work sets per muscle group |
+| Weekly sets | Work sets per muscle group: 1 for the main muscle, 0.5 for each secondary muscle |
 | Attendance | Finished workouts per week |
 | Weight trend | Average of the last 7 days, with 3 or more entries |
 | Weight projection | Linear fit over the last 28 days, extended 4 weeks and shown as a range (line ± 2 standard deviations of the residuals). Needs 8 or more entries spanning at least 14 days; otherwise show "not enough data" |
@@ -103,12 +112,13 @@ Example: 60 kg × 10 reps gives an estimated 1RM of 80 kg.
 
 | Screen | Must do |
 | --- | --- |
-| Today | Suggest the routine not done for the longest time; start any routine or an empty workout; resume the active one; last workouts |
+| Today | Suggest the next session of the active program (M7) or, without one, the routine not done for the longest time; start any routine or an empty workout; resume the active one; last workouts |
 | Active workout | Show last session's sets, prefill weight and reps, complete a set in one tap, edit any set, go to any exercise of the routine without leaving the screen, add or skip exercises, rest timer, finish |
 | History | List by date; open, edit or delete a workout |
 | Routines | Create, edit, reorder, duplicate, delete |
 | Exercises | Search, filter by muscle group and equipment, create, edit, delete; show the last weight used; 42 common exercises preloaded in Spanish |
 | Progress (M2) | Charts for one exercise, weekly sets, attendance, body weight |
+| Program (M7) | Answer the profile, see the proposed program with the reason for each decision, change exercises, activate it; weekly review and daily targets (M8) |
 | Settings | Appearance (automatic, light, dark), unit for body weight, unit for exercises, export, import, app version |
 
 Details that matter in the gym:
@@ -123,6 +133,8 @@ Details that matter in the gym:
 ## 7. Milestones
 
 Each milestone ends when the owner confirms its acceptance criteria on the phone.
+
+The numbers only identify them. The order is M1, M2, M7, M8, M3, M4, M5, M6, M9. The scientific review of M7 is documentation, so it can start during M1.
 
 ### M1: Usable at the gym (no server)
 
@@ -139,6 +151,7 @@ Until M3 the only copy of the data is on the phone. The app requests persistent 
 - Every metric in section 5 matches the hand-calculated cases in its task card.
 - Body weight can be logged in under 10 seconds.
 - Screens with too little data say so instead of drawing a misleading chart.
+- Every preloaded exercise has its secondary muscles and gear, and its pattern if the generator can use it. Data from M1 keeps working.
 
 ### M3: Backup and sync
 
@@ -158,11 +171,11 @@ Until M3 the only copy of the data is on the phone. The app requests persistent 
 
 ### M5: AI inside the app
 
-- The user can ask about their own data, and ask for a routine or a change to one based on their profile: goal, days, equipment and limitations.
+- The user can ask about their own data, and ask for a routine or a change to one. New programs come from the generator of M7: the AI helps to complete the profile and explains the result.
 - It uses the same tools as MCP. Routines come back as structured output, are validated with Zod and saved as drafts.
 - The API key stays on the server. There is a monthly limit per user, and the cost of each call is recorded.
 - Before first use, the app says which provider processes the data and asks for consent. Without consent, the rest of the app works the same.
-- Pain, injury or diet questions get a referral to a professional, not a plan.
+- Pain, injury or diet questions get a referral to a professional, not a plan. The AI can explain the daily targets of M8, but not change them.
 - Evals run before changing the prompt or the model. Every number in an answer exists in the tool results, routines only use the user's equipment, and limitations are respected.
 - Done when the evals pass the thresholds set at the start of M5 and the owner has used it for a real routine change.
 
@@ -174,6 +187,29 @@ Until M3 the only copy of the data is on the phone. The app requests persistent 
 - Permissions are enforced in the API and with PostgreSQL row-level security.
 - Before opening accounts to others: privacy notice, express written consent for health data, data export and account deletion. MCP moves to OAuth.
 - Done when a real coach assigns a routine to the owner and follows it for 2 weeks, and tests show that a coach without permission, or with revoked permission, gets nothing.
+
+### M7: Routine generator
+
+- `docs/evidence.md` answers the 12 questions of the design, and the owner has approved the value and the level of each rule.
+- The owner completes the profile and gets a program in under 3 minutes, in airplane mode.
+- The program fits the days, minutes and equipment of the profile. If it cannot meet a target, it says what is missing.
+- Every decision shows its reason, its source and its level.
+- The 1,080 combinations and the 6 written cases of the design pass.
+- A person who needs clearance does not get a program before confirming it, and never gets daily targets.
+- Done when the owner has trained one full week with a generated program.
+
+### M8: Daily targets and weekly review
+
+- Calories and protein match the hand-calculated cases of their task cards, and never pass the safety limits of the design.
+- The weekly review suggests changes, and none is applied without the user.
+- Done when the owner has used it for 4 weeks, with 3 weights and one waist measure each week.
+
+### M9: Health Connect
+
+- An Android version of the same app, installed on the owner's phone, with the data of the web app.
+- It reads what the owner allows: nutrition, weight and cardio. Without permission, the rest of the app works the same.
+- Exercise is never counted twice in the daily energy.
+- Starts only after checking that Fitia writes nutrition to Health Connect. If it does not, the owner decides if weight and cardio are enough.
 
 M5 and M6 get a short design note before their task cards, using what was learned in M1 to M4.
 
@@ -215,4 +251,5 @@ T-01 is done by the coordinator, because it sets the versions and patterns that 
 | --- | --- | --- |
 | Starting units | kg for both, changeable in Settings and per exercise | T-03 |
 | API and database host | Compared on cost and effort, including AWS | M3 |
+| Plugin for Health Connect | Compare `@capgo/capacitor-health` and `@capacitor/health-fitness` | M9 |
 | Order of M5 and M6 | AI first; swap them if a coach is ready to try it | End of M4 |
