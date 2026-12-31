@@ -31,6 +31,8 @@ Small enough for a model with limited context: one concern, at most 5 files to r
 ```md
 # T-XX: <title>
 Branch: <type>/<milestone>-<description>
+Needs: T-YY merged. Or: nothing
+Covers: the acceptance criterion or section of the spec, quoted in a few words
 
 ## Goal
 One or two sentences.
@@ -107,3 +109,5 @@ New dependency, architecture or data model change, deleting files outside the ca
 | `pnpm dev` | Runs the web app |
 | `pnpm check` | Lint, types, unit tests and build. Must pass before every commit |
 | `pnpm e2e` | Playwright tests on the built app. Needs Chrome. Not part of the CI until T-13 |
+
+Worker permission check: passed on 2026-12-31
