@@ -82,7 +82,7 @@ The local model does the heavy work: code, tests, repetitive refactors and log s
 - Send fixes back to the local model with the exact error. After two failed attempts on the same problem, the coordinator fixes it and says so in the report, or asks the owner to approve a stronger model.
 - Before the pull request, a worker that did not write the code reviews the diff against the card.
 - When the review passes, the local model fills in the report, commits, pushes and opens the pull request. It never commits code that was not reviewed. The coordinator then checks the commits, the pull request and the CI.
-- The `delegate` agent edits files and runs `git`, `gh`, `pnpm test`, `pnpm lint` and `orca orchestration send` without asking. Merging, force-pushing and pushing to `main` are blocked. Any other command waits for approval in the worker's terminal, and rejecting it ends the worker's turn. The session that delegated decides. Anything that adds or changes a dependency goes to the owner.
+- The `delegate` agent edits files and runs `git`, `gh`, `pnpm test`, `pnpm lint` and `orca orchestration send`, `ask` and `check` without asking. Merging, force-pushing and pushing to `main` are blocked. Any other command is rejected without a prompt, and a worker that needs it asks the coordinator with `orca orchestration ask`. The coordinator runs it if it is safe and sends the output, or says no. Anything that adds or changes a dependency goes to the owner.
 - The shared rules are in the owner's `~/.config/opencode/agent/delegate.md`. `opencode.json` only adds the test and lint commands of this repo. The last rule that matches wins, so a `*` rule there would cancel the shared ones.
 - Do not use `--auto` in OpenCode: it approves those commands without asking.
 
