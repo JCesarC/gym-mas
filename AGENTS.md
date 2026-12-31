@@ -73,7 +73,7 @@ Expected values for calculations come from the card. The executor never changes 
 
 ## Delegating to the local model
 
-The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews, with Orca workers. The `coordinar` skill, in the owner's `~/.claude/skills/coordinar`, has the commands and how to clean up a worker.
+The local model does the heavy work: code, tests, repetitive refactors and log summaries. The coordinator decides, delegates and reviews, with Orca workers. The `coordinate` skill, in the owner's `~/.claude/skills/coordinate`, has the commands and how to clean up a worker.
 
 - Each task has its own worktree and branch, from an updated `main`. The card is its first commit. The coordinator never builds in the owner's folder, because that changes the preview they are using.
 - Delegate a card in parts of a few files each, one worker at a time per worktree.
