@@ -4,7 +4,7 @@ Status: reviewed on 2026-12-31. The merge of this file approves the values.
 
 It answers the 12 questions of `docs/routine-generator.md`, section 4. Each rule of the generator cites an answer of this file.
 
-**How to read it.** "Text" means that we read the results, the limits and the conclusion in the full text, not every page. "Abstract" means that only the abstract was open to us, so that source alone never makes a rule `strong`. We searched Europe PMC and did not do a systematic review. Most studies last 6 to 12 weeks, in young adults. Results are averages of groups: they do not predict what one person will get.
+**How to read it.** "Text" means that the full text was open and we read the parts about our question, with the main results and the conclusion, not every page. For a `strong` rule we also read the limits of its main source. "Abstract" means that only the abstract was open to us, so that source alone never makes a rule `strong`. We searched Europe PMC and did not do a systematic review. Most studies last 6 to 12 weeks, in young adults. Results are averages of groups: they do not predict what one person will get.
 
 ## What changes in the design
 
@@ -13,7 +13,7 @@ It answers the 12 questions of `docs/routine-generator.md`, section 4. Each rule
 | Activity factor: low, medium, high | 1.4, 1.6, 1.8 | **1.5, 1.7, 1.9** | The factor includes training, and 1.40 is the lowest value for a person who does not train (answer 11) |
 | Protein in `fat_loss` and `recomposition` | 1.6 g/kg | **1.8 g/kg** | In a deficit, the reviews ask for more than 1.6 (answer 11) |
 | Minimum calories | To be decided | **1,200 for women, 1,500 for men** | The lower end of a clinical guideline (answer 11) |
-| Cardio, weekly goal | 150, 90 or 60 minutes | **150 for every goal** | It is the WHO recommendation for health, and it does not slow muscle growth (answer 10) |
+| Cardio, weekly goal | 150, 90 or 60 minutes | **150 for every goal** | It is the WHO recommendation for health, with little or no effect on muscle growth (answer 10) |
 | Safety questions | Perhaps the ones of the PAR-Q+ | **Our own** | The PAR-Q+ does not allow its use in an app, or a translation, without written permission (answer 12) |
 
 The other values stay. Most of them are a number that we chose inside a range that the evidence supports, and the level says so.
@@ -24,6 +24,7 @@ The other values stay. Most of them are a number that we chose inside a range th
 
 - With 10 sets or more per muscle a week, muscle grows more (ACSM 2026, text). Growth keeps increasing with more sets, and each set adds less (Pelland 2026, abstract: 67 studies, 2,058 people). The ACSM sees a plateau near 18 to 20.
 - In a deficit, recovery is worse, so very high volumes are not advised (Naddafha 2026, text, a narrative review).
+- More total sets in one workout went with slightly less muscle (Benito 2020, text: 111 studies, only men). It is one reason to spread the sets over the week.
 
 | Rule | Level |
 | --- | --- |
@@ -76,13 +77,13 @@ Resting more than 60 s gives a small advantage for muscle, with a lot of uncerta
 
 ### 8. Equipment, order and choice of exercises
 
-- Free weights and machines give the same muscle growth. Strength improves most in the equipment that is trained (Haugen 2023, text: 13 studies, 1,016 people).
+- Free weights and machines give the same muscle growth. Strength improves most in the equipment that is trained (Haugen 2023, text: 13 studies, 1,016 people). Only 5 of them measured muscle.
 - The first exercise of the session gains more strength. For muscle, the order does not matter (Nunes 2021, abstract: 11 studies).
 - Upper and lower body, pushing and pulling, are enough to cover the major muscles, in the opinion of the ACSM authors (ACSM 2026, text).
 
 | Rule | Level |
 | --- | --- |
-| Use what the user has or prefers | `strong` |
+| Use what the user has or prefers | `weak` |
 | Compound exercises first | `weak` |
 | Fill the basic patterns first | `weak` |
 | Another exercise in the second session | `own` |
@@ -109,12 +110,12 @@ Resting more than 60 s gives a small advantage for muscle, with a lot of uncerta
 | Rule | Level |
 | --- | --- |
 | Weekly goal of 150 minutes, moderate. Walking counts | `strong` |
-| It does not slow muscle growth | `strong` |
+| It does not slow muscle growth | `weak` |
 | At the end of the session, and only if it fits | `own` |
 
 ### 11. Energy, protein and recomposition
 
-**Is recomposition possible?** Yes, and more in beginners and in people with more body fat. In trained or lean people the change is small (Naddafha 2026, text). Strength training during a deficit protects muscle and increases the loss of fat (Binmahfoz 2025, text: 25 studies, in people with overweight).
+**Is recomposition possible?** Yes, and more in beginners and in people with more body fat. In trained or lean people the change is small (Naddafha 2026, text). Strength training during a deficit protects muscle and increases the loss of fat (Binmahfoz 2025, text: 25 studies, in people with overweight). In another analysis, strength training with a deficit was the option that reduced fat the most, and muscle stayed about the same (Lopez 2022, text: 114 trials, in people with overweight).
 
 **Deficit.** Over about 500 kcal a day, muscle stops growing (Murphy 2022, abstract). Naddafha 2026 suggests 10 to 20% for beginners and 5 to 15% for trained people. So −10% for `recomposition` fits both. −20% for `fat_loss` is the limit for beginners and more than what is suggested for trained people, who can lose some muscle with it. The cap of 500 kcal reduces it for most of them: it acts from 2,500 kcal a day. Level: `weak`.
 
@@ -176,6 +177,8 @@ So each rule can have evidence, and **the complete program does not**. The app m
 | Nuzzo 2024 | 10.1007/s40279-024-02009-0 | Overview | Text |
 | Behm 2024 | 10.1007/s40279-023-01949-3 | Narrative review | Text |
 | Lopez 2021 | 10.1249/mss.0000000000002585 | Network meta-analysis | Text |
+| Lopez 2022 | 10.1111/obr.13428 | Meta-analysis | Text |
+| Benito 2020 | 10.3390/ijerph17041285 | Meta-analysis | Text |
 | Robinson 2024 | 10.1007/s40279-024-02069-2 | Meta-regression | Abstract |
 | Halperin 2022 | 10.1007/s40279-021-01559-x | Meta-analysis | Abstract |
 | Singer 2024 | 10.3389/fspor.2024.1429789 | Meta-analysis | Text |
