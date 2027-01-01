@@ -1,6 +1,6 @@
 # GymMás: Spec
 
-Status: draft v7 (2026-12-31), pending owner approval
+Status: v8 (2026-12-31). Version 7 approved on 2026-12-31. Version 8 adds the plan of M1, and the merge of its pull request approves it
 Project name: GymMás. Repo: `gym-mas`. Packages: `@gymmas/*` (no accent in code, packages or URLs)
 
 This file is the source of truth for product and architecture. Who does what, and how tasks move, is in `AGENTS.md`. The design of the routine generator is in `docs/routine-generator.md`.
@@ -47,7 +47,7 @@ Food log, meal plans, direct links with wearables, social features, WhatsApp, pa
 | MCP (M4) | `@modelcontextprotocol/server` (SDK v2), Streamable HTTP | Do not use the v1 package `@modelcontextprotocol/sdk` |
 | In-app AI (M5) | Provider interface in `apps/api`; first candidate Claude Haiku 5.5, final choice by evals | Cheap per use and replaceable |
 | Tests | Vitest, plus Playwright for the offline flow | |
-| Hosting | Static HTTPS hosting for the web; API host decided at the start of M3 | |
+| Hosting | Cloudflare Workers, static files only, for the web; API host decided at the start of M3 | Free, deploys from GitHub without a token in the repo, and gives each pull request its own address. The data belongs to the address, so changing it later means export and import |
 
 Versions are pinned in T-01 and only change through a dedicated task.
 Code, commits and docs in English. The UI is in Spanish, with all text in `apps/web/src/strings.es.ts`.
@@ -123,7 +123,9 @@ Example: 60 kg × 10 reps gives an estimated 1RM of 80 kg.
 
 Details that matter in the gym:
 
-- Closing or killing the app never loses the active workout.
+- Closing or killing the app never loses the active workout. Sets are saved in the database when they are completed. What is not a set yet (the exercise on screen, the values being typed, the added exercises and the end of the rest) is kept in `localStorage`, belongs to the device, and is not exported or synced.
+- Importing never deletes: for the same `id`, the row with the latest `updatedAt` stays. It is not possible during an active workout.
+- Effort is asked as how many more reps the user could do, and it is optional.
 - Touch targets are 48 px or larger. The screen stays on during a workout where the browser allows it.
 - The rest timer is computed from timestamps, so it is still right after locking the phone. The alert is only guaranteed while the app is open.
 - A new app version never reloads the page during an active workout; it asks first.
@@ -234,14 +236,22 @@ One task, one branch. In the order of the table unless "Needs" says otherwise; t
 | T-20 | Wide screens: side menu and two columns | T-22 |
 | T-06 | Routines: list, create and edit with their exercises | T-20 |
 | T-23 | Routines: reorder them and their exercises, duplicate and delete | T-06 |
-| T-07 | Today screen; start, resume and finish a workout | T-06 |
-| T-08 | Active workout: barbell, log, prefill, edit and skip sets | T-07 |
-| T-09 | Rest timer and screen wake lock | T-08 |
-| T-10 | History: list, detail, edit, delete; last workouts in Today | T-08 |
-| T-11 | Export and import JSON, weekly reminder | T-19 |
-| T-12 | Install, offline shell, update prompt, persistent storage | T-08 |
-| T-13 | Playwright: full workout offline, reload in the middle | T-10, T-12 |
-| T-14 | HTTPS deploy and first real session at the gym | T-13 |
+| T-14 | HTTPS deploy, with an address for each pull request | None |
+| T-07 | Workout: start, resume and finish | T-06 |
+| T-24 | Today: suggested routine | T-07 |
+| T-08 | Workout: what comes next, prefill and state | T-07 |
+| T-25 | Controls to log a set | T-08 |
+| T-31 | Active workout: log sets | T-25 |
+| T-28 | Active workout: add exercises | T-31 |
+| T-26 | Barbell | T-24, T-31 |
+| T-27 | Edit or delete a set | T-31 |
+| T-09 | Rest timer and screen wake lock | T-26 |
+| T-10 | History: list, detail, edit, delete; last workouts in Today | T-27 |
+| T-11 | Export and import JSON | T-08 |
+| T-29 | Weekly export reminder | T-10, T-11 |
+| T-12 | Install and open offline | T-14, T-31 |
+| T-30 | New version notice, app version, persistent storage | T-12 |
+| T-13 | Playwright: full workout offline, in the CI | T-09, T-10, T-28, T-29, T-30 |
 
 T-01 is done by the coordinator, because it sets the versions and patterns that every other task copies. T-14 is done by the owner.
 

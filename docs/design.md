@@ -22,7 +22,7 @@ Use only these names, never fixed values. Each one changes by itself between lig
 | `highlight` | `#ffc83d` | `#ffd261` | What is happening now: current set, suggested routine |
 | `on-highlight` | `#14284b` | `#14284b` | Text on `highlight` |
 
-`highlight` marks one thing per screen. Never use it for decoration, or as a text color on `background`.
+`highlight` marks one thing per screen. Never use it for decoration, or as a text color on `background`. The plates of the barbell in the suggested routine are part of that one thing.
 
 ## Type
 
@@ -47,7 +47,7 @@ Nothing smaller than 12 px. Sentence case, no all caps.
 - Every control is at least 48 px high; the main action of a screen, 64 px.
 - Lists live inside a card, separated by `border-soft`.
 - A list the user can reorder has one column on every screen, and a handle on the left of each row. Dragging starts only from the handle, so the rest of the row scrolls and opens as always.
-- Dialogs have two uses: picking from a long list without leaving a form, full screen on the phone; and confirming something hard to undo, a card in the center over `backdrop:bg-black/50`, the one fixed color allowed. The safe button goes first.
+- Dialogs have three uses: picking from a long list without leaving a form, full screen on the phone; confirming something hard to undo; and editing one set. The last two are a card in the center over `backdrop:bg-black/50`, the one fixed color allowed. The safe button goes first.
 
 ## Components
 
