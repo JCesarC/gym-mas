@@ -1,6 +1,6 @@
 # Routine generator: design
 
-Status: draft (2026-12-31), pending owner approval
+Status: approved on 2026-12-31. The values of sections 5 to 8 come from `docs/evidence.md`, and the merge of its pull request approves them
 
 This file says how the generator works and why. `docs/spec.md` has the product, the data model and the milestones. If they disagree, the spec wins.
 
@@ -38,13 +38,13 @@ A language model does not generate routines: the same data could give different 
 
 ## 4. Evidence
 
-The scientific review is the first task, and it is only documentation: `docs/evidence.md`. **Every number in sections 6 to 8 is a starting value until the review confirms or changes it, and the owner approves it.**
+The scientific review is in `docs/evidence.md`: the sources, the answers and the level of each rule. It changed five values of this design, and lists them at the start.
 
 ### Levels
 
 | Level | When | What the user sees |
 | --- | --- | --- |
-| `strong` | A position stand or a meta-analysis supports it, we read the full text, and no source of the same quality contradicts it | "Evidencia fuerte" |
+| `strong` | A position stand or a meta-analysis supports it, we read its results, limits and conclusion in the full text, and no source of the same quality contradicts it | "Evidencia fuerte" |
 | `weak` | Few or small studies, only the abstract was available, or good sources disagree | "Evidencia débil" |
 | `own` | No study answers it, or we chose a number inside a range | "Decisión nuestra" |
 
@@ -88,7 +88,7 @@ Body weight comes from `BodyMetric`. Weight and height do not change the trainin
 
 ### Safety
 
-Before **each** new program, the app asks if the user has symptoms with exercise, a known heart, metabolic or kidney disease, an injury under treatment, a pregnancy, or a past or present eating disorder. The review sets the exact questions (question 12).
+Before **each** new program, the app asks if the user has symptoms with exercise, a known heart, metabolic or kidney disease, an injury under treatment, a pregnancy, or a past or present eating disorder. The exact questions are in `docs/evidence.md`, answer 12. They are ours: the PAR-Q+ does not allow its use in an app without permission.
 
 - One "yes": the app recommends to see a professional, and continues only when the user confirms that they have clearance for exercise. It also sets `noDailyTargets`: the app gives no calories and no protein, because clearance to exercise is not clearance for a diet.
 - The app keeps `clearedAt` and `noDailyTargets`, never the answers.
@@ -165,11 +165,7 @@ With 30 minutes, 4 basic patterns with 2 sets each and short rests take 26.3 min
 
 ### Step 6: cardio
 
-| Goal | Minutes a week, moderate |
-| --- | --- |
-| `health`, `fat_loss` | 150 |
-| `recomposition` | 90 |
-| `muscle_gain` | 60 |
+Every goal: 150 minutes a week, moderate. Walking counts.
 
 It goes at the end of the sessions that have 10 free minutes or more. The app shows the rest as a weekly goal outside the gym.
 
@@ -213,7 +209,7 @@ An accepted suggestion makes a new `Program` or a new `NutritionTarget`; the old
 ## 8. Daily targets
 
 Resting energy, Mifflin-St Jeor: 10 × kg + 6.25 × cm − 5 × age, and + 5 for men or − 161 for women.
-Daily energy: resting energy × 1.4, 1.6 or 1.8 for `low`, `medium` or `high`. Training is included.
+Daily energy: resting energy × 1.5, 1.7 or 1.9 for `low`, `medium` or `high`. Training is included.
 
 | Goal | Change over the daily energy |
 | --- | --- |
@@ -222,8 +218,8 @@ Daily energy: resting energy × 1.4, 1.6 or 1.8 for `low`, `medium` or `high`. T
 | `health` | 0 |
 | `muscle_gain` | + 5% |
 
-- **Limits:** never a deficit over 500 kcal, never under the resting energy, never under an absolute minimum that the review sets, and no deficit with a BMI under 18.5.
-- **Protein:** 1.6 g per kg a day. Over a BMI of 30, use the weight that gives a BMI of 30.
+- **Limits:** never a deficit over 500 kcal, never under the resting energy, never under 1,200 kcal for women or 1,500 for men, and no deficit with a BMI under 18.5. A limit never raises the target over the daily energy.
+- **Protein:** 1.8 g per kg a day in `fat_loss` and `recomposition`, and 1.6 in the others. Over a BMI of 30, use the weight that gives a BMI of 30.
 - **Rounding:** calories to 50, always up when there is a deficit; protein to 5 g.
 - **Expected change in weight:** daily difference × 7 / 7700 kg a week, ± 0.25% of the body weight.
 
@@ -231,9 +227,10 @@ Examples, with invented data:
 
 | Person | Resting | Daily | Target |
 | --- | --- | --- | --- |
-| Man, 30 years, 80 kg, 175 cm, `medium`, `recomposition` | 1748.75 | 2798 | 2518.2, shown as **2550 kcal**. Protein 128 g, shown as **130 g** |
-| The same man, `fat_loss` | 1748.75 | 2798 | 20% is more than 500, so 2298, shown as **2300 kcal** |
-| Woman, 45 years, 50 kg, 155 cm, `low`, `fat_loss` | 1082.75 | 1515.85 | 1212.7, shown as **1250 kcal**. Protein **80 g** |
+| Man, 30 years, 80 kg, 175 cm, `medium`, `recomposition` | 1748.75 | 2972.88 | 2675.59, shown as **2700 kcal**. Protein 144 g, shown as **145 g** |
+| The same man, `fat_loss` | 1748.75 | 2972.88 | 20% is more than 500, so 2472.88, shown as **2500 kcal** |
+| Woman, 45 years, 50 kg, 155 cm, `low`, `fat_loss` | 1082.75 | 1624.13 | 1299.3, shown as **1300 kcal**. Protein **90 g** |
+| Woman, 60 years, 45 kg, 150 cm, `low`, `fat_loss` | 926.5 | 1389.75 | 20% gives 1111.8, under the minimum, so **1200 kcal**. Protein 81 g, shown as **80 g** |
 
 ### Adjustment
 
