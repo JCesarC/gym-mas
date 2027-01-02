@@ -167,7 +167,7 @@ Two limits for every rule:
 
 ## 7. Order of the work
 
-1. Priority 1, in this order: A, B, C and D. One pull request with the answers, the searches and the values that change.
+1. Priority 1, in this order: A, B, C and D. One pull request for each block, with the answers, the searches and the values that change.
 2. Priority 2 and 3, in a second pull request.
 3. The design changes in the same pull request as the evidence that changes it. New data goes to the owner first.
 

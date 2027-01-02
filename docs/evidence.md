@@ -16,7 +16,7 @@ It answers the 12 questions of `docs/routine-generator.md`, section 4. Each rule
 | Cardio, weekly goal | 150, 90 or 60 minutes | **150 for every goal** | It is the WHO recommendation for health, with little or no effect on muscle growth (answer 10) |
 | Safety questions | Perhaps the ones of the PAR-Q+ | **Our own** | The PAR-Q+ does not allow its use in an app, or a translation, without written permission (answer 12) |
 
-The other values stay. Most of them are a number that we chose inside a range that the evidence supports, and the level says so.
+The other values stay. What the program does after the first week was missing, and answer 9 adds it. Most of them are a number that we chose inside a range that the evidence supports, and the level says so.
 
 ## Answers
 
@@ -88,18 +88,79 @@ Resting more than 60 s gives a small advantage for muscle, with a lot of uncerta
 | Fill the basic patterns first | `weak` |
 | Another exercise in the second session | `own` |
 
-### 9. Progress and lighter weeks
+### 9. Progress after the first week
 
-- Adding repetitions and adding weight both work (Plotkin 2022, text, one study of 8 weeks).
-- Adjusting the weight by how the set felt gives the same strength as a fixed plan (Hickmott 2022, text).
-- One week without training in the middle of 9 weeks did not help muscle, and gave less strength (Coleman 2024, text, one study).
-- Planned changes of volume and load are not clearly better than a steady plan (ACSM 2026, text).
+It answers the questions A1 to A5 of `docs/evidence-protocol.md`, with the full method. The searches are in `docs/evidence-search.md`.
+
+**A1. What should grow first?**
+
+- The work has to grow. With the same weight and repetitions for 8 weeks, untrained women still gained muscle, but about half: 0.22 cm in the triceps, against 0.40 cm (Kassiano 2026a, abstract; Kassiano 2026b, abstract, found the same in the biceps). In another study the legs with more weight grew faster only after session 18, and the final size was not clearly different (Ferrari 2026, abstract).
+- Adding repetitions and adding weight give the same muscle and strength, in people with experience (Plotkin 2022, text) and without it (Chaves 2024, abstract). Some people respond better to one of them, and nobody knows who before trying (Scarpelli 2025, abstract).
+- Adding sets is not clearly better. 30 or 60% more sets gave the same muscle as no increase (Barsuhn 2025, abstract). Going up by 120% was not better than by 20% (Camargo 2026, abstract). Two trials found more strength with more sets, and perhaps a little more muscle (Enes 2024, Enes 2025, abstracts). When sets go up, doing it every 2 or every 4 weeks gives the same (Enes 2026, abstract). Starting from what each person did before, plus 20%, gave more muscle than the same 22 sets for everybody (Scarpelli 2022, abstract).
 
 | Rule | Level |
 | --- | --- |
-| First more repetitions, then more weight | `weak` |
-| No automatic lighter week | `weak` |
-| Review the program every 8 weeks | `own` |
+| The work has to grow: first repetitions, then weight | `weak` |
+| Sets never grow by themselves. They are an option when progress stops | `weak` |
+
+**A2. How big is each step, and what if the person fails?**
+
+- In the formula of the app, near 10 repetitions, each one is about 2.4% of the maximum. In the largest analysis it is about 2%. So 2.5 kg more on a 60 kg bar costs about 2 repetitions, and on a 10 kg dumbbell, from 8 to 10. That is why a light weight needs more repetitions before going up. The relation between repetitions and weight changes from one person to another: at 80% of the maximum, by 2.5 repetitions (Nuzzo 2024b, text: 269 studies, 7,289 people).
+- A trial of 20 weeks published its table, for sets of 8 to 10 repetitions to the limit: the weight stays with 8 to 10, goes up with 11 or more, goes down one or two steps with 6 or 7, and more with fewer than 5. Both of its groups gained strength and muscle (Halonen 2024, text).
+- Adjusting the weight with each session is at least as good as a fixed plan. One review finds the same strength (Hickmott 2022, text), and another one more strength with one of the methods, which uses sets to the limit (Huang 2025, text).
+
+| Rule | Level |
+| --- | --- |
+| Adjust with what the person did, up and down | `weak` |
+| The exact steps, and the repetitions before each one | `own` |
+
+**A3. When is it a real plateau?**
+
+- The same person, without changing anything, lifts about 4.2% more or less from one day to another (Grgic 2020, text: 32 studies, 1,595 people). That is almost 2 repetitions.
+- Progress slows down for everybody. With one session a week, 14,690 people gained 30 to 50% of strength in the first year, and were at 50 to 60% after six years (Steele 2023, abstract).
+- No study says how many sessions are a plateau, so we simulated it. "No new record in 6 sessions" is wrong for more than 80% of the people who are improving. Comparing the average of several weeks, once in each review and with all the main exercises of a muscle together, is much better:
+
+| Real progress | Wrong alarms, 4 weeks against 4 | Wrong alarms, 8 weeks against 8 |
+| --- | --- | --- |
+| 1% a week, a beginner | 0 to 7% | 0% |
+| 0.5% a week | 10 to 22% | 0 to 2% |
+| 0.25% a week, a person with experience | 26 to 34% | 4 to 15% |
+
+If the app looked every week instead of once in each review, it would end up accusing most of the people who are not beginners.
+
+| Rule | Level |
+| --- | --- |
+| Do not call it a plateau before 8 weeks of data, or 16 for a person with experience | `own`, from a simulation |
+
+**A4. When does a lighter week help?**
+
+- It is not needed to grow. One week without training in the middle of 9 weeks gave the same muscle and less leg strength (Coleman 2024, text). Two weeks with fewer sets in a plan of 8 gave the same results (Pancar 2026, text: 19 untrained men).
+- People who compete do one about every 5.6 weeks, for 6.4 days, with fewer sets and also less weight (Rogerson 2024, text). Coaches also recommend it, but that is opinion (Bell 2023, text). We keep the weight, because it is what keeps the strength (A5).
+- Only one sign of too much training is reliable: performance goes down and stays down (Grandou 2020, abstract).
+
+| Rule | Level |
+| --- | --- |
+| No lighter week by calendar | `weak` |
+| Offer one when performance goes down and stays down, or when the person asks | `own` |
+| One week, same exercises and weights, half of the sets | `own` |
+
+**A5. Breaks, and how little is enough**
+
+- A break of 10 weeks took 4 to 5% of strength and 7 to 10% of muscle. Five weeks of training brought both back (Halonen 2024, text). With breaks of 3 weeks, the final result was the same as without them (Ogasawara 2013, abstract).
+- **Against it:** in another trial, 8 weeks without training took 22.6% of the squat (Tavares 2017, abstract). So the return has to start lighter and adjust fast.
+- With 3 weeks without training, strength went down 2 to 3% (Ogasawara 2013, as cited by Halonen 2024). It comes back soon, but it is a loss.
+- Nobody knows well how long the gains last. The review on strength says that there is not enough good evidence, and its two studies with numbers are small (Encarnação 2022, text). In older adults, muscle clearly goes down after 31 weeks or more (Grgic 2022, text).
+- To keep what was gained, one session a week with one set per exercise and the same weight was enough for up to 32 weeks in young people (Spiering 2021, abstract, a narrative review; Bickel 2011, abstract). From 60 on, it was not enough to keep the muscle.
+
+| Rule | Level |
+| --- | --- |
+| After a break of less than 3 weeks, the program does not change | `weak` |
+| After a longer one, less weight and fewer sets the first week | `own` |
+| For busy weeks, one session with the same weights | `weak` |
+
+**Other rules.** Review the program every 8 weeks: `own`. It is also the first moment when a plateau can be seen.
+
+**Limits of this answer.** Most trials last 8 to 12 weeks, measure only the thigh or the arm, and have fewer than 45 people. We read only the abstract of most of the ones of 2024 to 2026. None of these rules is `strong`. Coleman 2024 was paid by Renaissance Periodization, a company that sells training programs and took part in the design, and two authors of Plotkin 2022 work there.
 
 ### 10. Cardio
 
@@ -184,6 +245,32 @@ So each rule can have evidence, and **the complete program does not**. The app m
 | Singer 2024 | 10.3389/fspor.2024.1429789 | Meta-analysis | Text |
 | Haugen 2023 | 10.1186/s13102-023-00713-4 | Meta-analysis | Text |
 | Nunes 2021 | 10.1080/17461391.2020.1733672 | Meta-analysis | Abstract |
+| Kassiano 2026a | 10.1249/mss.0000000000003968 | One trial | Abstract |
+| Kassiano 2026b | 10.1519/jsc.0000000000005659 | One trial | Abstract |
+| Ferrari 2026 | 10.1055/a-2980-6473 | One trial | Abstract |
+| Chaves 2024 | 10.1055/a-2256-5857 | One trial | Abstract |
+| Scarpelli 2022 | 10.1519/jsc.0000000000003558 | One trial | Abstract |
+| Scarpelli 2025 | 10.1007/s00421-025-05817-y | One trial | Abstract |
+| Enes 2024 | 10.1249/mss.0000000000003317 | One trial | Abstract |
+| Enes 2025 | 10.1080/02640414.2025.2459003 | One trial | Abstract |
+| Enes 2026 | 10.1519/jsc.0000000000005747 | One trial | Abstract |
+| Barsuhn 2025 | 10.1152/japplphysiol.00476.2024 | One trial | Abstract |
+| Camargo 2026 | 10.1152/japplphysiol.00284.2026 | One trial | Abstract |
+| Nuzzo 2024b | 10.1007/s40279-023-01937-7 | Meta-regression | Text |
+| Halonen 2024 | 10.1111/sms.14739 | One trial | Text |
+| Huang 2025 | 10.1016/j.jesf.2025.07.006 | Network meta-analysis | Text |
+| Grgic 2020 | 10.1186/s40798-020-00260-z | Systematic review | Text |
+| Steele 2023 | 10.1080/02701367.2022.2070592 | Records of 14,690 people | Abstract |
+| Pancar 2026 | 10.1038/s41598-026-40612-5 | One trial | Text |
+| Rogerson 2024 | 10.1186/s40798-024-00691-y | Survey | Text |
+| Bell 2023 | 10.1186/s40798-023-00633-0 | Consensus of coaches | Text |
+| Grandou 2020 | 10.1007/s40279-019-01242-2 | Systematic review | Abstract |
+| Ogasawara 2013 | 10.1007/s00421-012-2511-9 | One trial | Abstract |
+| Tavares 2017 | 10.1080/17461391.2017.1298673 | One trial | Abstract |
+| Encarnação 2022 | 10.3390/muscles1010001 | Meta-analysis | Text |
+| Grgic 2022 | 10.3390/ijerph192114048 | Meta-analysis | Text |
+| Spiering 2021 | 10.1519/jsc.0000000000003964 | Narrative review | Abstract |
+| Bickel 2011 | 10.1249/mss.0b013e318207c15d | One trial | Abstract |
 | Plotkin 2022 | 10.7717/peerj.14142 | One trial | Text |
 | Hickmott 2022 | 10.1186/s40798-021-00404-9 | Meta-analysis | Text |
 | Coleman 2024 | 10.7717/peerj.16777 | One trial | Text |
