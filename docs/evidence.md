@@ -1,10 +1,10 @@
 # Evidence for the routine generator
 
-Status: reviewed on 2026-12-31. The merge of this file approves the values.
+Status: first version, 2027-01-02. The merge of this file approves its values to start with. A deeper search, with its questions and rules written first, can still change them.
 
 It answers the 12 questions of `docs/routine-generator.md`, section 4. Each rule of the generator cites an answer of this file.
 
-**How to read it.** "Text" means that the full text was open and we read the parts about our question, with the main results and the conclusion, not every page. For a `strong` rule we also read the limits of its main source. "Abstract" means that only the abstract was open to us, so that source alone never makes a rule `strong`. We searched Europe PMC and did not do a systematic review. Most studies last 6 to 12 weeks, in young adults. Results are averages of groups: they do not predict what one person will get.
+**How to read it.** "Text" means that the full text was open and we read the parts about our question, with the main results and the conclusion, not every page. For a `strong` rule we also read the limits of its main source. "Abstract" means that we have read only the abstract, so that source alone never makes a rule `strong`. Six of those twelve sources have a free full text that we have not read yet: Pelland 2026, Robinson 2024, Halperin 2022, Murphy 2022, Helms 2023 and Riebe 2015. We searched Europe PMC and did not do a systematic review. Most studies last 6 to 12 weeks, in young adults. Results are averages of groups: they do not predict what one person will get.
 
 ## What changes in the design
 
@@ -34,7 +34,7 @@ The other values stay. Most of them are a number that we chose inside a range th
 
 ### 2. Secondary muscles
 
-Counting an indirect set as half a set explained the results better than counting it as 1 or 0 (Pelland 2026, abstract). Level: `weak`, because we could not read the full text.
+Counting an indirect set as half a set explained the results better than counting it as 1 or 0 (Pelland 2026, abstract). Level: `weak`, because we have not read the full text yet.
 
 ### 3. Days and split
 
@@ -196,7 +196,7 @@ So each rule can have evidence, and **the complete program does not**. The app m
 | Murphy 2022 | 10.1111/sms.14075 | Meta-analysis | Abstract |
 | Slater 2019 | 10.3389/fnut.2019.00131 | Narrative review | Text |
 | Helms 2014 | 10.1123/ijsnem.2013-0054 | Systematic review | Abstract |
-| Helms 2023 | 10.21203/rs.3.rs-3184470/v1 | One trial, preprint | Abstract |
+| Helms 2023 | 10.1186/s40798-023-00651-y | One trial | Abstract |
 | Morton 2018 | 10.1136/bjsports-2017-097608 | Meta-analysis | Text |
 | Nunes 2022 | 10.1002/jcsm.12922 | Meta-analysis | Text |
 | Van Elswyk 2018 | 10.1093/advances/nmy026 | Systematic review | Text |

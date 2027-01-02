@@ -185,9 +185,9 @@ Día 1: Torso                                52 min
 ¿Por qué 10 series de pecho por semana?
   Con 10 o más se gana más músculo.
   ACSM 2026 · Evidencia fuerte
-¿Por qué 90 minutos de cardio?
-  Ayuda a perder grasa sin quitar tiempo a las pesas.
-  Decisión nuestra
+¿Por qué 150 minutos de cardio?
+  Es lo que recomienda la OMS para la salud. Caminar cuenta.
+  OMS 2020 · Evidencia fuerte
 ```
 
 ## 7. Weekly review
