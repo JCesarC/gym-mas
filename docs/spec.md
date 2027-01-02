@@ -104,7 +104,7 @@ Pure functions in `packages/core`, no I/O. Only `work` sets count. Weeks start o
 | Attendance | Finished workouts per week |
 | Weight trend | Average of the last 7 days, with 3 or more entries |
 | Weight projection | Linear fit over the last 28 days, extended 4 weeks and shown as a range (line ± 2 standard deviations of the residuals). Needs 8 or more entries spanning at least 14 days; otherwise show "not enough data" |
-| Next weight | If every target set reached `repMax` with effort 8 or less, suggest +2.5 kg or +5 lb, in the unit of that exercise. It is a suggestion and is never applied automatically |
+| Next weight | Up by one step of 2.5 kg or 5 lb, or down by one or more, in the unit of that exercise, with the rules `add-weight` and `lower-weight` of `docs/routine-generator.md`, section 7. It is a suggestion and is never applied automatically |
 
 Example: 60 kg × 10 reps gives an estimated 1RM of 80 kg.
 

@@ -62,7 +62,7 @@ When good sources disagree, the rule is `weak`, its text says so, and we choose 
 | 6 | Effort | Robinson 2024, Halperin 2022, ACSM 2026 |
 | 7 | Rest between sets | Singer 2024 |
 | 8 | Free weights, machines, order and variety of exercises | Haugen 2023, ACSM 2026 |
-| 9 | Progress, lighter weeks and when to change | Plotkin 2022, autoregulation 2022, deload 2024 |
+| 9 | Progress, lighter weeks, breaks and when to change | Plotkin 2022, autoregulation 2022, deload 2024 |
 | 10 | Cardio: how much, and if it slows muscle growth | WHO 2020, Schumann 2022, Jayedi 2024 |
 | 11 | Energy, protein and realistic results | Murphy 2022, Morton 2018, Lopez 2022, Benito 2020 |
 | 12 | Age, sex, and who needs a doctor first | Fragala 2019, Refalo 2025, Riebe 2015 |
@@ -204,7 +204,91 @@ An accepted suggestion makes a new `Program` or a new `NutritionTarget`; the old
 
 "Next weight" stays in the workout screen, where it is useful.
 
-**Left for later:** adding sets when progress stops, and lighter weeks when performance drops. One repetition changes the estimated 1RM by about 2.5%, so without real data we cannot tell progress from noise. The 8 weeks of the owner give the data to set those rules.
+### After the first week
+
+The rules come from answer 9 of `docs/evidence.md`. All of them suggest, and the user decides. They also work when the user did not write the effort.
+
+**Terms**
+
+- **Step:** 2.5 kg or 5 lb. Weights are rounded to steps.
+- **Weight:** the one that is logged. In `bodyweight` exercises, the last body weight plus the added weight.
+- **Repetitions left:** 10 − `effort`.
+- **Progress value:** the formula of the estimated 1RM, without its limit of 12 repetitions, for the best `work` set of a session. It only compares an exercise with itself, and the user never sees it as a 1RM.
+- **Main exercises:** the ones with a weight and a range of 6 to 10. The isolation ones only use `add-weight` and `lower-weight`.
+
+```text
+Rule     add-weight
+If       every target set reached the needed repetitions, with effort 8 or less
+Needed   the larger of repMax and  30 × ((1 + (repMin + 2) / 30) × (1 + step / weight) − 1) − 2
+         rounded up. After the step, the user can still do repMin
+Then     suggest one step more
+Limit    if it needs more than 30, or a body weight exercise has no added weight yet:
+         suggest more repetitions, not more weight
+Without  effort: the same result in two sessions in a row
+Level    weak. The formula is own
+Test     60 kg, 6-10 needs 10 · 20 kg, 6-10 needs 11 · 15 kg, 10-15 needs 17
+         10 kg, 10-15 needs 21 · 5 kg, 10-15 needs 31, so only repetitions
+
+Rule     lower-weight
+If       the first set is 1 or 2 repetitions under repMin, in two sessions in a row
+         or 3 or more under repMin, in one session
+         Only with effort 8 or more. With less, the user stopped before
+Then     weight × (1 + (repetitions + repetitions left) / 30) / (1 + (repMin + 2) / 30)
+         rounded to the nearest step, and one step less as a minimum
+Limit    never under one step
+Without  effort: 0 repetitions left
+Level    weak. The formula is own
+Test     60 kg, 6-10: 5 and 5 without effort, 55 · 5 and 5 with effort 8, 57.5 · 5 and then 7, nothing
+         100 kg, 6-10: 3 with effort 10, 87.5 · 10 kg, 10-15: 7 without effort, 7.5
+
+Rule     plateau
+When     once, in the review of the 8 weeks. Not every week
+If       for the main exercises of a muscle, the average change is zero or less:
+         progress value of the last 4 weeks against the 4 before
+         `advanced`: 8 weeks against 8, in every second review
+Data     exercises with 2 sessions or more in each half, and 6 or more in each half for the muscle
+         With fewer, or with a break of 3 weeks or more inside, the app says that it cannot know
+Then     the first that applies:
+         1. most sets with 3 or more repetitions left: get closer to 2
+         2. goal `fat_loss`: say that keeping the strength is already good
+         3. under 14 weekly sets for the muscle, there is time, and the goal is not `recomposition`:
+            2 sets more a week
+         4. another exercise with the same pattern
+Without  effort: start at 2
+Level    own
+Test     averages 80 and 80, plateau · 80 and 81, nothing · 5 sessions in one half, cannot know
+
+Rule     lighter-week
+When     in each weekly review
+If       average change of all the main exercises under −5%, in two reviews in a row:
+         progress value of the last 2 weeks against the 4 before
+         or the user asks for it, at any time
+Data     4 main exercises or more, each with 1 session in the 2 weeks and 2 in the 4 before
+Then     one week with the same exercises and weights, and half of the sets, rounded up
+Limit    the app does not offer it in the 6 weeks after a `return` or after another lighter week
+Level    own
+Test     −6% and −6%, offer it · −6% and −3%, nothing · 3 sets become 2
+
+Rule     return
+If       days since the last time of that exercise
+Then     0 to 20: nothing changes
+         21 to 55: 10% less weight, rounded down to a step
+         56 or more: 20% less weight, rounded down to a step
+         If it was a break of the whole training of 21 days or more, half of the sets in the first week,
+         and with 56 or more, also a new program
+Limit    never under one step
+Level    weak for less than 3 weeks. The rest is own
+Test     100 kg after 20 days, 100 · after 21, 90 · after 56, 80 · 20 kg after 21, 17.5
+
+Rule     busy-week
+If       the user says that they have little time
+Then     one session of the whole body, 1 or 2 sets per exercise, with the same weights
+Limit    from 60 years on, the app says that it may not be enough to keep the muscle
+Level    weak
+Test     a program of 4 days becomes 1 session, and every weight stays the same
+```
+
+**Left for later:** when to change exercises or repetitions without a plateau (question A6).
 
 ## 8. Daily targets
 
